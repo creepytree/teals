@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>
+            {%- block title %}{{ teals.brand|lower }}{% endblock -%}
+        </title>
+        {# placeholder favicon; with an svg logo, data-tl-tint makes theme.ts
+           redraw it from that logo in the accent #}
+        {% block favicon %}<link rel="icon" data-tl-tint href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%238b94a7'/></svg>">{% endblock %}
+        <link rel="stylesheet" href="{{ base_path }}/teals/teals.css">
+        {% block styles %}{% endblock %}
+        {# preload the vendor chunk so it doesn't wait for teals.js to be parsed first #}
+        <link rel="modulepreload" href="{{ base_path }}/teals/lit-vendor.js">
+        <script type="module" src="{{ base_path }}/teals/teals.js"></script>
+    </head>
+    <body class="{% block body_class %}{% endblock %}" data-base-path="{{ base_path }}" data-teals-slug="{{ teals.slug }}">
+        {% block body %}
+            {# logo / brand_attrs default to the Teals logo= / glow= arguments; a page
+               may override them (an <svg slot="logo"> drawn in currentColor, or an <img>) #}
+            <teals-navbar brand="{{ teals.brand }}" {% block brand_attrs %}{% if teals.glow %}glow="{{ teals.glow }}"{% endif %}{% endblock %} {% block navbar_attrs %}{% if teals.login_enabled %}logout-href="{{ base_path }}/logout"{% endif %}{% endblock %}>
+                {% block logo %}{{ teals.logo_html }}{% endblock %}
+                {% block tabs %}{% endblock %}
+                {% block actions %}{% endblock %}
+            </teals-navbar>
+            {# a <teals-sidenav> here turns the page into navbar / drawer / content #}
+            {% block sidenav %}{% endblock %}
+            <main>
+                {% block content %}{% endblock %}
+            </main>
+            <teals-footer brand="{{ teals.brand|lower }}"
+                          version="{{ teals.version }}"
+                          author="{{ teals.author }}"
+                          github="{{ teals.github_url }}"></teals-footer>
+        {% endblock %}
+        {% block scripts %}{% endblock %}
+    </body>
+</html>

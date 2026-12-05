@@ -1,0 +1,2334 @@
+/* teals.css — design tokens and light-DOM base styles.
+   Components carry their own styles in shadow DOM; everything here is either
+   a token (custom properties pierce shadow roots) or styling for plain
+   light-DOM markup (page skeleton, forms, the login card). */
+
+/* Vendored UI font: Inter (variable, latin subset — regenerate from the
+   official release when updating, like lit-vendor.js). swap keeps first
+   paint on the system fallback. */
+@font-face {
+    font-family: "Inter";
+    src: url("fonts/inter-var-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* native widget chrome (select popups, scrollbars, pickers). The resolved
+       theme is an attribute on <html>, written by theme.ts — see the light
+       block below; "auto" is resolved in JS, so CSS only ever sees the result. */
+    color-scheme: dark;
+
+    /* --- flavor: the hue of the neutral surfaces ------------------
+       Independent of the accent. --flavor-hue is an oklch hue angle;
+       --flavor-on (0..1) scales the chroma, so 0 is a pure grey base
+       and 1 the full tint. The defaults below are the stock blue-grey
+       — <teals-flavor-picker> / teals.applyFlavor() override both on
+       :root, teals.clearFlavor() removes them and lands back here. */
+    --flavor-on: 1;
+    /* the app's own tint: what --flavor-hue is before anyone picks, and what the
+       flavor picker's "default" swatch paints and returns to. An app that wants a
+       different house tint sets this one, not --flavor-hue. */
+    --tl-flavor-default-hue: 262; /* the palette's default swatch (blue); theme.ts keeps the two in step */
+    --flavor-hue: var(--tl-flavor-default-hue);
+
+    /* --- the surface ladder ---------------------------------------
+       The values are GitHub Primer's default dark / light neutrals. Every
+       surface in the framework picks a rung:
+         dim     sunken wells (data bodies, log output, inputs)
+         bg      the page itself
+         raised  cards and panels lifted off the page
+         header  the bar that titles a raised thing
+         hover   transient pointer feedback only — never a resting fill
+       Rungs may share a value: as on GitHub, an input well is the page colour
+       (the border draws it), and in dark a card's header bar is the card colour
+       (the rule under it divides). Edges do the separating, so --border is a
+       real line and --border-muted the quieter one inside a box.
+
+       Each rung is one lightness + one chroma scalar, and the oklch formula
+       below is written once. Switching theme rewrites only the scalars, which
+       is why light mode needs no second copy of the ladder — and an app that
+       wants to nudge a single rung can override one scalar. */
+    --tl-l-dim: 0.176;
+    --tl-c-dim: 0.014;
+    --tl-l-bg: 0.176;
+    --tl-c-bg: 0.014;
+    --tl-l-raised: 0.22;
+    --tl-c-raised: 0.018;
+    --tl-l-header: 0.22;
+    --tl-c-header: 0.018;
+    --tl-l-hover: 0.292;
+    --tl-c-hover: 0.02;
+    --tl-l-border: 0.384;
+    --tl-c-border: 0.018;
+    --tl-l-border-strong: 0.529;
+    --tl-c-border-strong: 0.018;
+    --tl-l-text: 0.97;
+    --tl-c-text: 0.01;
+    --tl-l-text-muted: 0.677;
+    --tl-c-text-muted: 0.016;
+    --tl-l-text-faint: 0.529;
+    --tl-c-text-faint: 0.018;
+    /* the global header's rung: below the page in dark, the subtle grey in light */
+    --tl-l-nav: 0.104;
+    --tl-c-nav: 0.019;
+
+    --bg-dim: oklch(var(--tl-l-dim) calc(var(--tl-c-dim) * var(--flavor-on)) var(--flavor-hue));
+    --bg: oklch(var(--tl-l-bg) calc(var(--tl-c-bg) * var(--flavor-on)) var(--flavor-hue));
+    --bg-raised: oklch(var(--tl-l-raised) calc(var(--tl-c-raised) * var(--flavor-on)) var(--flavor-hue));
+    --bg-header: oklch(var(--tl-l-header) calc(var(--tl-c-header) * var(--flavor-on)) var(--flavor-hue));
+    --bg-hover: oklch(var(--tl-l-hover) calc(var(--tl-c-hover) * var(--flavor-on)) var(--flavor-hue));
+    --border: oklch(var(--tl-l-border) calc(var(--tl-c-border) * var(--flavor-on)) var(--flavor-hue));
+    /* for edges that must read as an edge (table rules, sticky header underline) */
+    --border-strong: oklch(var(--tl-l-border-strong) calc(var(--tl-c-border-strong) * var(--flavor-on)) var(--flavor-hue));
+    --text: oklch(var(--tl-l-text) calc(var(--tl-c-text) * var(--flavor-on)) var(--flavor-hue));
+    --text-muted: oklch(var(--tl-l-text-muted) calc(var(--tl-c-text-muted) * var(--flavor-on)) var(--flavor-hue));
+    /* dimmed further: watermarks, empty-state art, disabled glyphs */
+    --text-faint: oklch(var(--tl-l-text-faint) calc(var(--tl-c-text-faint) * var(--flavor-on)) var(--flavor-hue));
+    --tl-navbar-bg: oklch(var(--tl-l-nav) calc(var(--tl-c-nav) * var(--flavor-on)) var(--flavor-hue));
+    /* the divider between rows *inside* a box: the edge colour at 70%, so the box outline
+       stays the strongest line and the rows read as one set */
+    --border-muted: color-mix(in oklch, var(--border) 70%, transparent);
+    /* the chip behind inline code: a wash of the faint text colour, so it reads on any rung */
+    --tl-code-bg: color-mix(in oklch, var(--text-faint) 20%, transparent);
+
+    /* fallback before the bundle runs, the palette lives in theme.ts */
+    --accent: #5b8def;
+    --accent-rgb: 91, 141, 239;
+    --accent-soft: rgba(91, 141, 239, 0.18);
+    /* the logo and other graphics: the palette hex here, darkened to 3:1 on light (theme.ts) */
+    --accent-mark: #5b8def;
+    /* what glow="logo" / glow="title" paint on the navbar and login card brand */
+    --tl-glow-logo: drop-shadow(0 0 6px var(--accent-mark));
+    --tl-glow-title: 0 0 12px color-mix(in srgb, var(--accent-mark) 65%, transparent);
+    /* the semantic four: GitHub Primer's dark defaults (fg + muted fill) */
+    --danger: #f85149;
+    --danger-soft: rgba(248, 81, 73, 0.1);
+    --ok: #3fb950;
+    --ok-soft: rgba(46, 160, 67, 0.15);
+    --warn: #d29922;
+    --warn-soft: rgba(187, 128, 9, 0.15);
+    --radius: 10px;
+    /* tighter radius for dense chrome (table cells, chips, inputs in a row) */
+    --radius-sm: 6px;
+    --shadow: 0 0 0 1px var(--border), 0 6px 12px -3px rgba(1, 4, 9, 0.4), 0 6px 18px 0 rgba(1, 4, 9, 0.4);
+    /* the lift a card gets on top of its border — the ladder alone cannot carry
+       depth once two rungs sit next to each other */
+    --tl-card-shadow: 0 1px 1px 0 rgba(1, 4, 9, 0.6), 0 1px 3px 0 rgba(1, 4, 9, 0.6);
+    /* the dimming behind a modal */
+    --tl-scrim: rgba(33, 40, 48, 0.4);
+    /* the alternating wash on a zebra table: a tint *toward* the light end,
+       so it flips with the theme */
+    --tl-zebra: rgba(255, 255, 255, 0.022);
+
+    /* Focus: one ring, used by every control in light DOM and shadow DOM. An
+       accent halo rather than a UA outline — visible on any rung of the ladder
+       and it follows the app accent. */
+    --focus-ring: 0 0 0 3px rgba(var(--accent-rgb), 0.32);
+    /* the same halo as a resting glow, for things that want to look "lit" */
+    --glow: 0 0 12px rgba(var(--accent-rgb), 0.28);
+
+    /* Motion. Components and utilities read these, so an app can slow the whole
+       UI down, speed it up, or (with --tl-dur*: 0s) switch it off in one place. */
+    --tl-dur-fast: 0.12s;
+    --tl-dur: 0.2s;
+    --tl-dur-slow: 0.42s;
+    /* organic ease-out: quick to leave, unhurried to settle */
+    --tl-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* --- light mode ---------------------------------------------------------
+   theme.ts writes the *resolved* theme to <html data-theme>, so "auto" never
+   reaches CSS — it is resolved against prefers-color-scheme in JS and
+   re-resolved when the OS setting changes. That keeps the ladder defined once.
+
+   GitHub's light structure: page, cards and wells are white and the edges
+   draw them; header bars, hover and the navbar tint *down* to a pale grey —
+   on white, a bar can only read as a bar by getting darker. */
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --tl-l-dim: 1;
+    --tl-c-dim: 0;
+    --tl-l-bg: 1;
+    --tl-c-bg: 0;
+    --tl-l-raised: 1;
+    --tl-c-raised: 0;
+    --tl-l-header: 0.978;
+    --tl-c-header: 0.003;
+    --tl-l-hover: 0.96;
+    --tl-c-hover: 0.005;
+    --tl-l-border: 0.881;
+    --tl-c-border: 0.013;
+    --tl-l-border-strong: 0.633;
+    --tl-c-border-strong: 0.023;
+    --tl-l-text: 0.254;
+    --tl-c-text: 0.011;
+    --tl-l-text-muted: 0.495;
+    --tl-c-text-muted: 0.022;
+    --tl-l-text-faint: 0.633;
+    --tl-c-text-faint: 0.023;
+    --tl-l-nav: 0.978;
+    --tl-c-nav: 0.003;
+
+    /* the semantic four: GitHub Primer's light defaults */
+    --danger: #d1242f;
+    --danger-soft: #ffebe9;
+    --ok: #1a7f37;
+    --ok-soft: #dafbe1;
+    --warn: #9a6700;
+    --warn-soft: #fff8c5;
+
+    /* shadows are the main depth cue here, so they go softer and tighter —
+       a dark-mode shadow on a white page reads as dirt */
+    --shadow: 0 0 0 1px color-mix(in oklch, var(--border) 25%, transparent), 0 6px 12px -3px rgba(37, 41, 46, 0.04), 0 6px 18px 0 rgba(37, 41, 46, 0.12);
+    --tl-card-shadow: 0 1px 1px 0 rgba(31, 35, 40, 0.04), 0 1px 2px 0 rgba(31, 35, 40, 0.03);
+    --tl-scrim: rgba(200, 209, 218, 0.4);
+    --tl-code-bg: color-mix(in oklch, var(--text-faint) 12%, transparent);
+    --tl-zebra: rgba(0, 0, 0, 0.022);
+}
+
+/* Global motion opt-out: zero the tokens so component transitions collapse too
+   (custom properties pierce shadow roots; the components have no @media of
+   their own), then stop the light-DOM animations. */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --tl-dur-fast: 0s;
+        --tl-dur: 0s;
+        --tl-dur-slow: 0s;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+* {
+    box-sizing: border-box;
+    /* themed scrollbars (firefox) */
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+/* themed scrollbars (webkit) */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+/* the bundle is a deferred module, so custom elements upgrade after first
+   paint; until then they are unknown inline elements and slotted svgs render
+   at their default (huge) size — keep them hidden until defined */
+teals-navbar:not(:defined),
+teals-tabs:not(:defined),
+teals-tab:not(:defined),
+teals-button:not(:defined),
+teals-icon:not(:defined),
+teals-icon-button:not(:defined),
+teals-accent-picker:not(:defined),
+teals-flavor-picker:not(:defined),
+teals-theme-toggle:not(:defined),
+teals-footer:not(:defined),
+teals-login-card:not(:defined),
+teals-textarea:not(:defined),
+teals-log-view:not(:defined),
+teals-progress:not(:defined),
+teals-search:not(:defined),
+teals-chat-message:not(:defined),
+teals-tooltip:not(:defined),
+teals-popover:not(:defined),
+teals-subtabs:not(:defined),
+teals-table:not(:defined),
+teals-select:not(:defined),
+teals-dots:not(:defined),
+teals-sidenav:not(:defined) {
+    display: none;
+}
+
+/* <body class="tl-shell-compact"> — density for a panel-width host (a browser
+   side panel, a popup): tight gutters, no max width. Density only; pair it with
+   tl-shell-fixed to keep the fixed shell at that width too. */
+body.tl-shell-compact {
+    --tl-main-pad: 10px;
+    --tl-main-max: none;
+    /* every teals-select on a panel-width page trades padding for label width;
+       <teals-select compact> is the same trade for one crowded control */
+    --tl-select-pad: 4px 7px;
+    --tl-select-chev: 12px;
+}
+
+/* <body class="tl-shell-wide"> — for data-heavy apps: wide tables, three-column
+   editors. Lifts the 1100px cap and keeps normal gutters (compact is the
+   side-panel preset and shrinks them). Under 720px the gutters tighten as usual. */
+body.tl-shell-wide {
+    --tl-main-max: 1640px;
+    --tl-main-pad: 22px 28px;
+}
+
+/* The shell is a fixed-height flex column: navbar and footer stay put and only
+   the panel scrolls. Below 900px that model breaks down (see the flow tier at
+   the end of this file) and the page is handed back to document flow —
+   <body class="tl-shell-fixed"> keeps the fixed shell at every width. */
+/* --tl-font-scale (set on :root) scales the whole type ramp: every size in the
+   framework is rem or em, so scaling the root size scales light and shadow DOM
+   alike. 1 = the stock 15px body; 0.92 is a quieter ~14px admin UI. 100% keeps
+   the user's browser default as the base. */
+html {
+    font-size: calc(100% * var(--tl-font-scale, 1));
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    /* dvh excludes the mobile URL bar, which 100vh counts as visible */
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 0.9375rem;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+/* ---------- layout ---------- */
+
+/* fixed page: navbar and footer stay, only the panel content scrolls.
+   --tl-main-pad / --tl-main-max are the density knobs (tl-shell-compact sets
+   them for panel-width hosts); main itself is not to be overridden. */
+main {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: var(--tl-main-max, 1100px);
+    margin: 0 auto;
+    padding: var(--tl-main-pad, 30px 22px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* panels toggled by <teals-tabs> via data-tab-panel */
+.tl-tab-panel {
+    display: none;
+}
+
+.tl-tab-panel.active {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.tl-tab-panel.scroll.active {
+    overflow-y: auto;
+}
+
+/* panels toggled by <teals-subtabs> (its own scoped, boxed sub-tabs) */
+[data-subtab-panel] {
+    display: none;
+}
+
+[data-subtab-panel].active {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+[data-subtab-panel].scroll.active {
+    overflow-y: auto;
+}
+
+/* ---------- card / boxed panel ----------
+   Wrap a tab panel's content in .tl-card for the boxed look with a header
+   line; leave it out for the bare style. */
+
+.tl-card {
+    display: flex;
+    flex-direction: column;
+    /* size to content; never absorb flex shrinkage in a scrolling panel */
+    flex-shrink: 0;
+    background: var(--tl-panel-body-bg, var(--bg-raised));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    /* depth is a rung *and* a lift: at one rung apart two stacked cards read
+       as one field, so every card also casts the shadow */
+    box-shadow: var(--tl-card-shadow);
+    overflow: hidden;
+    transition: border-color var(--tl-dur) var(--tl-ease);
+}
+
+/* stretch to fill the tab panel (give the body class "scroll") */
+.tl-card.fill {
+    flex: 1;
+    min-height: 0;
+}
+
+/* the counterpart: size to content, but never grow past the panel — the card
+   stops at the panel's height and whatever is inside it scrolls instead. Its
+   body becomes a flex column so a single child (a .tl-table-wrap, a
+   <teals-table>) can shrink and take the scrolling over. */
+.tl-card.fit {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+}
+
+.tl-card.fit > .tl-card-body,
+.tl-card-body.column {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* .column is also a stacking primitive: it spaces its children like .tl-stack
+   (the .fit body stays gapless — there one child takes the scroll over) */
+.tl-card-body.column {
+    gap: 8px;
+}
+
+.tl-card-body.column.gap-lg {
+    gap: 16px;
+}
+
+.tl-card-body.column.gap-sm {
+    gap: 4px;
+}
+
+/* opt-in: the card answers the pointer with an accent-lit edge */
+.tl-card.interactive:hover {
+    border-color: var(--tl-accent, var(--accent));
+}
+
+/* The header is a *lighter* bar over the body — the same header/body split the
+   boxed components use, so a card and a <teals-log-view boxed> read alike.
+   Retarget both with --tl-panel-header-bg / --tl-panel-body-bg. */
+.tl-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--tl-panel-header-bg, var(--bg-header));
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* the same bar at two other weights: .section for a card that titles a whole
+   page section (larger, accent-lit), .quiet for a small tile that should not
+   shout its own label */
+.tl-card-header.section {
+    padding: 10px 12px;
+    color: var(--tl-accent, var(--accent));
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+}
+
+.tl-card-header.quiet {
+    padding: 6px 12px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.tl-card-header .tl-muted {
+    font-size: 0.85rem;
+}
+
+.tl-card-body {
+    flex: 1;
+    min-height: 0;
+    padding: 12px;
+}
+
+.tl-card-body.scroll {
+    overflow-y: auto;
+}
+
+/* the body as a sunken well — for output, tables and other data surfaces */
+.tl-card-body.dim {
+    background: var(--bg-dim);
+}
+
+.tl-card-body.flush {
+    padding: 0;
+}
+
+.tl-card-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--tl-panel-header-bg, var(--bg-header));
+    border-top: 1px solid var(--border);
+}
+
+/* ---------- dialog (native <dialog>, the framework modal pattern) ----------
+   <dialog class="tl-dialog"> + dialog.showModal(); a <form method="dialog">
+   inside closes it on submit. */
+
+dialog.tl-dialog {
+    background: var(--bg-raised);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+    min-width: min(340px, 92vw);
+    max-width: min(560px, 92vw);
+    /* open/close animation: fade + slight rise; allow-discrete keeps the
+       dialog displayed until the close transition finished */
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+    transition:
+        opacity 0.18s ease,
+        transform 0.18s ease,
+        overlay 0.18s ease allow-discrete,
+        display 0.18s ease allow-discrete;
+}
+
+dialog.tl-dialog[open] {
+    opacity: 1;
+    transform: none;
+}
+
+@starting-style {
+    dialog.tl-dialog[open] {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+}
+
+dialog.tl-dialog::backdrop {
+    background: rgba(0, 0, 0, 0);
+    transition:
+        background 0.18s ease,
+        overlay 0.18s ease allow-discrete,
+        display 0.18s ease allow-discrete;
+}
+
+dialog.tl-dialog[open]::backdrop {
+    background: var(--tl-scrim);
+}
+
+@starting-style {
+    dialog.tl-dialog[open]::backdrop {
+        background: rgba(0, 0, 0, 0);
+    }
+}
+
+dialog.tl-dialog h3 {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+}
+
+/* body text / input / button row for teals.confirm() and teals.prompt() */
+.tl-dialog-text {
+    margin: 0 0 16px;
+    color: var(--text);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    /* honor newlines in the message */
+    white-space: pre-line;
+}
+
+.tl-dialog-input {
+    width: 100%;
+    margin: 0 0 18px;
+}
+
+/* teals.form()'s field stack: the same gap above the button row as the prompt input */
+.tl-dialog-fields {
+    margin: 0 0 18px;
+}
+
+.tl-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* ---------- toasts (created by teals.toast()) ---------- */
+
+.tl-toast-stack {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.tl-toast {
+    /* soft wash of the type color over the raised bg */
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--bg-raised);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    max-width: 340px;
+    animation: tl-toast-in 0.2s ease-out;
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.tl-toast.ok {
+    background: linear-gradient(var(--ok-soft), var(--ok-soft)) var(--bg-raised);
+    border-left-color: var(--ok);
+}
+
+.tl-toast.warn {
+    background: linear-gradient(var(--warn-soft), var(--warn-soft)) var(--bg-raised);
+    border-left-color: var(--warn);
+}
+
+.tl-toast.danger {
+    background: linear-gradient(var(--danger-soft), var(--danger-soft)) var(--bg-raised);
+    border-left-color: var(--danger);
+}
+
+.tl-toast.out {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+@keyframes tl-toast-in {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- forms (light DOM) ---------- */
+
+/* Text-ish controls read as sunken wells cut into the surface they sit on, so
+   an input is distinguishable from a card even when both are unfocused. */
+input[type="text"],
+input[type="password"],
+input[type="search"],
+input[type="number"],
+input[type="email"],
+input[type="url"],
+input[type="tel"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="file"],
+textarea,
+select {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-dim);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    transition:
+        border-color var(--tl-dur) var(--tl-ease),
+        box-shadow var(--tl-dur) var(--tl-ease);
+}
+
+/* One focus affordance for the whole framework: accent edge + accent halo.
+   :focus-visible so a click on an input does not light up the ring for mouse
+   users, but keyboard focus always shows. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+    outline: none;
+    border-color: var(--tl-accent, var(--accent));
+    box-shadow: var(--focus-ring);
+}
+
+/* typing in a field still shows the accent edge, ring or not */
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--tl-accent, var(--accent));
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+}
+
+select option {
+    background: var(--bg-raised);
+    color: var(--text);
+}
+
+/* the file input's own button, themed like a soft framework button */
+input[type="file"] {
+    padding: 5px 8px;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-header);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background var(--tl-dur-fast) var(--tl-ease);
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: var(--bg-hover);
+    border-color: var(--tl-accent, var(--accent));
+}
+
+/* ---------- check controls ----------
+   Native inputs restyled in place (appearance: none), so they keep their
+   labels, form participation, keyboard behaviour and required/checked state.
+   The mark is drawn with the accent, the box stays a dim well. */
+
+input[type="checkbox"],
+input[type="radio"] {
+    appearance: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-dim);
+    cursor: pointer;
+    transition:
+        background var(--tl-dur-fast) var(--tl-ease),
+        border-color var(--tl-dur-fast) var(--tl-ease),
+        box-shadow var(--tl-dur) var(--tl-ease);
+}
+
+input[type="radio"] {
+    border-radius: 50%;
+}
+
+input[type="checkbox"]:hover,
+input[type="radio"]:hover {
+    border-color: var(--tl-accent, var(--accent));
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+    background: var(--tl-accent, var(--accent));
+    border-color: var(--tl-accent, var(--accent));
+}
+
+/* checkmark: two borders of a rotated box */
+input[type="checkbox"]:checked::after {
+    content: "";
+    display: block;
+    width: 4px;
+    height: 8px;
+    margin: 1px auto 0;
+    border: solid var(--bg);
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+}
+
+input[type="checkbox"]:indeterminate {
+    background: var(--tl-accent, var(--accent));
+    border-color: var(--tl-accent, var(--accent));
+}
+
+input[type="checkbox"]:indeterminate::after {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 2px;
+    margin: 6px auto;
+    background: var(--bg);
+}
+
+input[type="radio"]:checked::after {
+    content: "";
+    display: block;
+    width: 6px;
+    height: 6px;
+    margin: 4px auto;
+    border-radius: 50%;
+    background: var(--bg);
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+    cursor: not-allowed;
+}
+
+/* ---------- switch ----------
+   A checkbox wearing a track: <input type="checkbox" class="tl-switch">.
+   Same element, same form value — only the paint differs from a checkbox. */
+
+input[type="checkbox"].tl-switch {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    border-radius: 999px;
+}
+
+input[type="checkbox"].tl-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transform: none;
+    transition:
+        transform var(--tl-dur) var(--tl-ease),
+        background var(--tl-dur) var(--tl-ease);
+}
+
+input[type="checkbox"].tl-switch:checked::after {
+    background: var(--bg);
+    transform: translateX(14px);
+}
+
+/* ---------- range ---------- */
+
+input[type="range"] {
+    appearance: none;
+    width: 100%;
+    height: 18px;
+    background: transparent;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--bg-dim);
+    border: 1px solid var(--border);
+}
+
+input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--bg-dim);
+    border: 1px solid var(--border);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tl-accent, var(--accent));
+    box-shadow: var(--glow);
+    transition: transform var(--tl-dur-fast) var(--tl-ease);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tl-accent, var(--accent));
+    box-shadow: var(--glow);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+}
+
+/* ---------- field (label + control + hint/error) ----------
+   <label class="tl-field"><span class="tl-label">Name</span>
+     <input type="text"><span class="tl-hint">shown under the control</span></label>
+   .tl-field-row puts the control before the text (checkbox / switch rows).
+   The .tl-hint is the error slot too: .tl-field.invalid tints control and hint.
+
+   A <teals-select> is NOT a labelable element, so a wrapping <label> names
+   nothing — use a <div class="tl-field"> with a <span class="tl-label">, and
+   give the select its own label="…" (it becomes the trigger's aria-label). */
+
+.tl-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tl-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.tl-hint {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.tl-field-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+/* a field flagged invalid: the error tint reaches the control too */
+.tl-field.invalid input,
+.tl-field.invalid textarea,
+.tl-field.invalid select {
+    border-color: var(--danger);
+}
+
+/* …and the hint slot doubles as the error line */
+.tl-field.invalid .tl-hint {
+    color: var(--danger);
+}
+
+/* ---------- pairs (repeating key / value rows) ----------
+   Built by teals.form() for a { type: "pairs" } field: a heading row, one
+   .tl-pairs-row per pair (key input, value input, remove button) and an add
+   button. The three columns line up because head and rows share one track list. */
+
+.tl-pairs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.tl-pairs-head,
+.tl-pairs-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 6px;
+}
+
+.tl-pairs-head {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.tl-pairs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tl-pairs-row input {
+    width: 100%;
+    min-width: 0;
+}
+
+.tl-pairs-add {
+    align-self: flex-start;
+}
+
+/* ---------- static (a read-only value inside a form) ----------
+   Built by teals.form() for a { type: "static" } field. An input's geometry
+   with a dashed edge and muted text: part of the form, plainly not editable.
+   Newlines in the text are lines; .tl-static-pairs stacks .tl-pairs-row rows
+   of two boxes, on the same tracks as an editable pairs field. */
+
+.tl-static {
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tl-static.mono {
+    font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", monospace;
+    font-size: 0.85rem;
+}
+
+.tl-static.empty {
+    font-style: italic;
+}
+
+.tl-static-pairs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* The light-DOM components are displayed by tag selectors here, which outrank the
+   UA's [hidden] rule just as a shadow component's :host does — so they need the
+   same explicit opt-out (the shadow ones get it from host-hidden.ts). */
+teals-search[hidden],
+teals-textarea[hidden] {
+    display: none;
+}
+
+/* <teals-search> — light DOM (see teals-search.ts) */
+teals-search {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+}
+
+teals-search svg {
+    position: absolute;
+    left: 10px;
+    width: 15px;
+    height: 15px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+teals-search input[type="search"] {
+    padding-left: 32px;
+    width: 100%;
+}
+
+/* <teals-textarea> — light DOM, so styled here; rows sets the default height in lines */
+teals-textarea {
+    display: block;
+}
+
+teals-textarea textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+}
+
+teals-textarea[autosize] textarea {
+    overflow: hidden;
+    resize: none;
+}
+
+.tl-muted {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* ---------- color utility classes ----------
+   Re-point a component's accent pair to another token; custom properties
+   inherit into shadow roots, so this recolors teals elements from plain
+   classes: <teals-button variant="soft" class="tl-ok">Approve</teals-button> */
+
+.tl-ok {
+    --tl-accent: var(--ok);
+    --tl-accent-soft: var(--ok-soft);
+}
+
+.tl-warn {
+    --tl-accent: var(--warn);
+    --tl-accent-soft: var(--warn-soft);
+}
+
+.tl-danger {
+    --tl-accent: var(--danger);
+    --tl-accent-soft: var(--danger-soft);
+}
+
+.tl-form-error {
+    margin: 0;
+    color: var(--danger);
+    font-size: 0.85rem;
+}
+
+/* ---------- badge (status / capability / count pills) ----------
+   Neutral by default; the status modifiers wash it with a token color:
+   <span class="tl-badge">7 ctx</span>
+   <span class="tl-badge ok">ready</span>   (+ .warn / .danger / .accent) */
+
+.tl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-header);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.tl-badge.ok {
+    background: var(--ok-soft);
+    border-color: transparent;
+    color: var(--ok);
+}
+
+.tl-badge.warn {
+    background: var(--warn-soft);
+    border-color: transparent;
+    color: var(--warn);
+}
+
+.tl-badge.danger {
+    background: var(--danger-soft);
+    border-color: transparent;
+    color: var(--danger);
+}
+
+.tl-badge.accent {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+}
+
+/* ---------- stat (metric number + caption) ----------
+   A dashboard tile: drop into a .tl-card-body.
+   <div class="tl-stat-number">12</div><div class="tl-stat-caption">Models</div> */
+
+.tl-stat-number {
+    color: var(--text);
+    font-size: 1.9rem;
+    font-weight: 650;
+    line-height: 1.1;
+}
+
+.tl-stat-caption {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* ---------- typography ----------
+   Element styling, not classes: an app writes plain <h2>/<p>/<code> and gets
+   the framework's rhythm. Tight margins — vertical space is the scarce thing
+   in a fixed-height panel. */
+
+h1,
+h2,
+h3,
+h4 {
+    margin: 0 0 8px;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+}
+
+h1 {
+    font-size: 1.5rem;
+}
+
+h2 {
+    font-size: 1.15rem;
+}
+
+h3 {
+    font-size: 1rem;
+}
+
+h4 {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* a heading directly after content needs the space back */
+* + h1,
+* + h2,
+* + h3,
+* + h4 {
+    margin-top: 20px;
+}
+
+p {
+    margin: 0 0 10px;
+    line-height: 1.55;
+}
+
+ul,
+ol {
+    margin: 0 0 10px;
+    padding-left: 20px;
+    line-height: 1.6;
+}
+
+li::marker {
+    color: var(--tl-accent, var(--accent));
+}
+
+hr,
+.tl-divider {
+    height: 1px;
+    margin: 14px 0;
+    border: 0;
+    /* a rule that fades at both ends rather than hitting the edges */
+    background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+}
+
+code,
+kbd,
+samp,
+pre {
+    font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", monospace;
+    font-size: 0.85em;
+}
+
+code {
+    padding: 1px 5px;
+    border-radius: var(--radius-sm);
+    background: var(--tl-code-bg);
+    color: var(--tl-accent, var(--accent));
+}
+
+pre {
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-dim);
+    line-height: 1.5;
+}
+
+/* a <code> inside a <pre> is the block's own text, not an inline chip */
+pre code {
+    padding: 0;
+    background: none;
+    color: inherit;
+}
+
+kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-header);
+    color: var(--text);
+    font-size: 0.78em;
+}
+
+small {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* ---------- layout primitives ----------
+   The four arrangements every page needs, so apps stop hand-rolling flexbox.
+   All gap-based and all collapsing on narrow viewports (see the tier below). */
+
+.tl-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tl-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tl-row.gap-lg,
+.tl-stack.gap-lg {
+    gap: 16px;
+}
+
+.tl-row.gap-sm,
+.tl-stack.gap-sm {
+    gap: 4px;
+}
+
+/* a persistent rail beside a panel: sizes to its content instead of stretching
+   to the row, and rides along at the top of its column — so it never becomes a
+   second scrolling region competing with the panel next to it */
+.tl-stack.sticky {
+    align-self: start;
+    position: sticky;
+    top: 0;
+}
+
+/* pushes what follows to the far end of a row */
+.tl-spacer {
+    flex: 1;
+}
+
+.tl-grid {
+    display: grid;
+    gap: 10px;
+    /* fills the width with as many columns as fit — no breakpoints needed */
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+}
+
+.tl-grid.cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.tl-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.tl-grid.cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+/* the action bar above a panel: controls left, buttons pushed right */
+.tl-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.tl-toolbar > .tl-spacer {
+    flex: 1;
+}
+
+/* ---------- table ----------
+   <div class="tl-table-wrap"><table class="tl-table">…</table></div>
+   The wrap is the scroll container the sticky header needs; drop it for a
+   table that should size to its content.
+     .compact  denser rows          .zebra  alternating row wash
+     .fill     stretch to the panel  th.num / td.num  right-aligned numerics */
+
+.tl-table-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-dim);
+}
+
+/* inside a .tl-card-body.flush the card already draws the frame */
+.tl-card-body.flush > .tl-table-wrap {
+    border: 0;
+    border-radius: 0;
+}
+
+.tl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+/* A table at width:100% can never outgrow its scroll container, so a narrow
+   viewport squeezes the columns instead of scrolling: one long cell wraps to
+   ten lines and the columns past it are unreadable. .wide gives the table a
+   width floor so the x-axis engages; --tl-table-min-width tunes it.
+
+   The floor only scrolls if the table's ancestors can shrink: a grid track or
+   flex item still on its auto minimum grows to the floor instead, and the
+   page gets the scrollbar. Give any grid track minmax(0, ...) and any
+   flex/grid item min-width: 0. Same trap for the automatic 5-column floor in
+   the 720px tier, which needs no opt-in at all. */
+.tl-table.wide {
+    min-width: var(--tl-table-min-width, 620px);
+}
+
+.tl-table th,
+.tl-table td {
+    padding: 7px 12px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-muted);
+}
+
+.tl-table.compact th,
+.tl-table.compact td {
+    padding: 3px 8px;
+    font-size: 0.8rem;
+}
+
+/* The header is the lit rung of the ladder, and it stays put while the body
+   scrolls under it — the reason the title of a table reads as a title. */
+.tl-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--tl-panel-header-bg, var(--bg-header));
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+
+.tl-table tbody tr {
+    transition: background var(--tl-dur-fast) var(--tl-ease);
+}
+
+.tl-table tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+.tl-table.zebra tbody tr:nth-child(even) {
+    background: var(--tl-zebra);
+}
+
+.tl-table.zebra tbody tr:nth-child(even):hover {
+    background: var(--bg-hover);
+}
+
+.tl-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* the selected row is marked by an accent edge, not a loud fill */
+.tl-table tbody tr.selected {
+    background: var(--tl-accent-soft, var(--accent-soft));
+    box-shadow: inset 2px 0 0 var(--tl-accent, var(--accent));
+}
+
+.tl-table th.num,
+.tl-table td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.tl-table td.tl-muted {
+    color: var(--text-muted);
+}
+
+.tl-table tfoot td {
+    background: var(--tl-panel-header-bg, var(--bg-header));
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 0;
+    font-weight: 600;
+}
+
+/* sortable headers — <teals-table sortable> sets aria-sort and the caret */
+.tl-table th[data-sort] {
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--tl-dur-fast) var(--tl-ease);
+}
+
+.tl-table th[data-sort]:hover {
+    color: var(--text);
+}
+
+.tl-table th[data-sort]::after {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-left: 6px;
+    vertical-align: middle;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-bottom: 5px solid currentColor;
+    opacity: 0;
+    transition:
+        opacity var(--tl-dur) var(--tl-ease),
+        transform var(--tl-dur) var(--tl-ease);
+}
+
+.tl-table th[data-sort]:hover::after {
+    opacity: 0.35;
+}
+
+.tl-table th[aria-sort="ascending"],
+.tl-table th[aria-sort="descending"] {
+    color: var(--tl-accent, var(--accent));
+}
+
+.tl-table th[aria-sort="ascending"]::after,
+.tl-table th[aria-sort="descending"]::after {
+    opacity: 1;
+}
+
+.tl-table th[aria-sort="descending"]::after {
+    transform: rotate(180deg);
+}
+
+/* ---------- alert (persistent inline message) ----------
+   The standing counterpart to teals.toast(): <div class="tl-alert warn">.
+   Same wash-over-surface recipe as a toast, with an accent edge on the left. */
+
+.tl-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    margin: 0 0 10px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--text-muted);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    color: var(--text);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.tl-alert-title {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 600;
+}
+
+.tl-alert.accent {
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--bg-raised);
+    border-left-color: var(--accent);
+}
+
+.tl-alert.ok {
+    background: linear-gradient(var(--ok-soft), var(--ok-soft)) var(--bg-raised);
+    border-left-color: var(--ok);
+}
+
+.tl-alert.warn {
+    background: linear-gradient(var(--warn-soft), var(--warn-soft)) var(--bg-raised);
+    border-left-color: var(--warn);
+}
+
+.tl-alert.danger {
+    background: linear-gradient(var(--danger-soft), var(--danger-soft)) var(--bg-raised);
+    border-left-color: var(--danger);
+}
+
+/* ---------- busy states ----------
+   .tl-spinner is an element on its own (<span class="tl-spinner">) and inherits
+   the accent; .tl-skeleton is a placeholder block sized by the app. */
+
+.tl-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    vertical-align: -2px;
+    border: 2px solid var(--tl-accent-soft, var(--accent-soft));
+    border-top-color: var(--tl-accent, var(--accent));
+    border-radius: 50%;
+    animation: tl-spin 0.7s linear infinite;
+}
+
+.tl-spinner.small {
+    width: 10px;
+    height: 10px;
+    border-width: 1.5px;
+}
+
+.tl-spinner.large {
+    width: 22px;
+    height: 22px;
+    border-width: 3px;
+}
+
+@keyframes tl-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.tl-skeleton {
+    /* a sheen travelling across a dim block — content is coming */
+    background: linear-gradient(90deg, var(--bg-dim) 25%, var(--bg-header) 50%, var(--bg-dim) 75%);
+    background-size: 300% 100%;
+    border-radius: var(--radius-sm);
+    animation: tl-shimmer 1.4s ease-in-out infinite;
+    /* so a bare <div class="tl-skeleton"> is visible without sizing */
+    min-height: 12px;
+}
+
+@keyframes tl-shimmer {
+    0% {
+        background-position: 150% 0;
+    }
+    100% {
+        background-position: -150% 0;
+    }
+}
+
+/* ---------- empty state ----------
+   <div class="tl-empty"><p class="tl-empty-title">No models</p>
+     <p class="tl-hint">Pull one to get started.</p></div>
+   The app's logo (the navbar's logo slot) sits behind it as a faint watermark —
+   the "nothing here yet" marker, keyed off the accent so it belongs to the
+   app's theme. Without a logo there is no watermark. */
+
+.tl-empty {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex: 1;
+    min-height: 120px;
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.tl-empty::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 96px;
+    height: 96px;
+    transform: translate(-50%, -50%);
+    background: var(--tl-accent, var(--accent));
+    /* the logo, masked so it takes the accent; kept very faint. Unset (no logo),
+       the transparent fallback masks the whole square away. */
+    mask: var(--tl-empty-mark, linear-gradient(transparent, transparent)) center / contain no-repeat;
+    -webkit-mask: var(--tl-empty-mark, linear-gradient(transparent, transparent)) center / contain no-repeat;
+    opacity: 0.06;
+    pointer-events: none;
+    animation: tl-breathe 6s ease-in-out infinite;
+}
+
+.tl-empty > * {
+    position: relative;
+}
+
+.tl-empty-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* slow swell, so an idle panel is never completely static */
+@keyframes tl-breathe {
+    0%,
+    100% {
+        opacity: 0.05;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+        opacity: 0.1;
+        transform: translate(-50%, -50%) scale(1.04);
+    }
+}
+
+/* ---------- entrance animations ----------
+   Opt-in utilities for content the app swaps in (a tab panel, a fresh row).
+   Both run off the shared motion tokens, so they vanish with reduced motion. */
+
+.tl-animate-in {
+    animation: tl-fade-in var(--tl-dur-slow) var(--tl-ease) both;
+}
+
+.tl-animate-rise {
+    animation: tl-rise var(--tl-dur-slow) var(--tl-ease) both;
+}
+
+@keyframes tl-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes tl-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+/* ---------- login (light DOM, rendered by <teals-login-card>) ---------- */
+
+.tl-login-body {
+    justify-content: center;
+    align-items: center;
+    font-size: 1rem;
+}
+
+.tl-login-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: min(340px, 92vw);
+    padding: 30px 34px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.tl-login-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.tl-login-brand h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+}
+
+.tl-login-brand > [slot="logo"] {
+    display: block;
+    width: 34px;
+    height: 34px;
+    color: var(--accent-mark);
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+teals-login-card[glow~="logo"] .tl-login-brand > [slot="logo"] {
+    filter: var(--tl-glow-logo);
+}
+
+teals-login-card[glow~="title"] .tl-login-brand h1 {
+    text-shadow: var(--tl-glow-title);
+}
+
+.tl-login-subtitle {
+    margin: 0 0 8px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.tl-login-card .tl-form-error {
+    padding: 8px 12px;
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius);
+}
+
+.tl-login-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--text);
+}
+
+.tl-login-card input {
+    width: 100%;
+    padding: 6px 12px;
+    font-size: 1rem;
+}
+
+.tl-login-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: filter 0.15s;
+}
+
+.tl-login-submit:hover {
+    filter: brightness(1.12);
+}
+
+/* ---------- structural lists and code: .tl-plain ----------
+   The plain-element typography above is for prose. A <ul> or <pre> used as
+   structure (a file list, an editor's highlight layer, a log) takes .tl-plain
+   and drops it: no markers, margins, padding or prose line-height; a <pre>
+   keeps white-space and the monospace face but loses its box. It applies to
+   the element itself only, so prose nested inside still reads as prose.
+   .tl-tree, .tl-meta and .tl-menu build on the same reset. */
+
+:is(ul, ol, menu, dl).tl-plain,
+.tl-tree,
+.tl-meta,
+.tl-menu {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.3;
+}
+
+pre.tl-plain {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+/* ---------- read-only facts: .tl-meta ----------
+   <dl class="tl-meta"><dt>Image</dt><dd>nginx:1.27</dd>…</dl>
+   Label column sized to the longest label, values wrap anywhere. A <div>
+   around a dt/dd pair (valid in a dl) is transparent to the grid. */
+
+.tl-meta {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 9px 20px;
+    align-items: baseline;
+}
+
+.tl-meta > div {
+    display: contents;
+}
+
+.tl-meta dt {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.tl-meta dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.tl-meta.compact {
+    gap: 6px 14px;
+}
+
+.tl-meta.compact dt {
+    font-size: 0.75rem;
+}
+
+.tl-meta.compact dd {
+    font-size: 0.85rem;
+}
+
+/* ---------- file / folder list: .tl-tree ----------
+   <ul class="tl-tree"><li><button class="tl-tree-item" aria-current="true">
+       <teals-icon name="file"></teals-icon><span>compose.yml</span><small>1.2 kB</small>
+   </button></li></ul>
+   A nested .tl-tree indents; <details> + <summary class="tl-tree-item"> makes a
+   collapsible folder. */
+
+.tl-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.tl-tree .tl-tree {
+    margin-top: 1px;
+    padding-left: var(--tl-tree-indent, 14px);
+}
+
+.tl-tree details > summary {
+    list-style: none;
+}
+
+.tl-tree details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.tl-tree-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text);
+    font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", monospace;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--tl-dur-fast, 0.15s) var(--tl-ease, ease);
+}
+
+.tl-tree-item > span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tl-tree-item > teals-icon {
+    width: 15px;
+    height: 15px;
+    color: var(--text-muted);
+}
+
+.tl-tree-item > small {
+    margin-left: auto;
+    color: var(--text-faint);
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.tl-tree-item:hover {
+    background: var(--bg-hover);
+}
+
+.tl-tree-item:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.tl-tree-item[aria-current="true"],
+.tl-tree-item[aria-current="page"] {
+    background: var(--tl-accent-soft, var(--accent-soft));
+    color: var(--tl-accent, var(--accent));
+}
+
+.tl-tree-item[aria-current="true"] > teals-icon,
+.tl-tree-item[aria-current="page"] > teals-icon {
+    color: inherit;
+}
+
+.tl-tree-item.muted {
+    color: var(--text-muted);
+}
+
+/* a row that opens nothing (a mounted data folder) is not a control */
+:is(div, span).tl-tree-item {
+    cursor: default;
+}
+
+:is(div, span).tl-tree-item:hover {
+    background: none;
+}
+
+/* ---------- menu content: .tl-menu ----------
+   Inside a <teals-popover>: rows of .tl-menu-item (button, a, or a label around
+   a switch), .tl-menu-sep between groups, .tl-menu-label over one. The popover
+   moves focus through the items with the arrow keys and closes when a button
+   or link item is clicked. */
+
+.tl-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 180px;
+    font-size: 0.875rem;
+}
+
+.tl-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    line-height: 1.3;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--tl-dur-fast, 0.15s) var(--tl-ease, ease);
+}
+
+.tl-menu-item:hover,
+.tl-menu-item:focus-visible {
+    outline: none;
+    background: var(--bg-hover);
+}
+
+.tl-menu-item:focus-visible {
+    box-shadow: var(--focus-ring);
+}
+
+.tl-menu-item > teals-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+}
+
+/* a trailing hint (shortcut, count) or a switch sits at the right edge */
+.tl-menu-item > small,
+.tl-menu-item > input.tl-switch {
+    margin-left: auto;
+}
+
+.tl-menu-item.danger,
+.tl-menu-item.danger > teals-icon {
+    color: var(--danger);
+}
+
+.tl-menu-item.danger:hover,
+.tl-menu-item.danger:focus-visible {
+    background: var(--danger-soft);
+}
+
+.tl-menu-item:disabled,
+.tl-menu-item[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.tl-menu-item:disabled:hover,
+.tl-menu-item[aria-disabled="true"]:hover {
+    background: none;
+}
+
+.tl-menu-sep {
+    height: 1px;
+    margin: 4px 2px;
+    border: 0;
+    background: var(--border-muted);
+}
+
+.tl-menu-label {
+    padding: 6px 10px 2px;
+    color: var(--text-faint);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* ---------- side navigation: <teals-sidenav> ----------
+   The drawer is part of the shell: with a <teals-sidenav> as a direct child of
+   <body> the page becomes a grid — navbar across the top, the drawer down the
+   left, main and footer to its right. Below 900px the drawer leaves the grid
+   and becomes an off-canvas panel the navbar's menu button opens. The entries
+   are light DOM, styled here; the component only drives state. */
+
+body:has(> teals-sidenav) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+body:has(> teals-sidenav) > teals-navbar {
+    grid-column: 1 / -1;
+}
+
+body:has(> teals-sidenav) > teals-sidenav {
+    grid-row: 2 / span 2;
+    grid-column: 1;
+    min-height: 0;
+}
+
+body:has(> teals-sidenav) > main,
+body:has(> teals-sidenav) > teals-footer {
+    grid-column: 2;
+    min-width: 0;
+}
+
+.tl-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background var(--tl-dur-fast, 0.15s) var(--tl-ease, ease),
+        color var(--tl-dur-fast, 0.15s) var(--tl-ease, ease);
+}
+
+.tl-nav-item > teals-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.tl-nav-item > span:not(.tl-badge) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tl-nav-item > .tl-badge {
+    margin-left: auto;
+}
+
+.tl-nav-item:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+}
+
+.tl-nav-item:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.tl-nav-item[aria-current="page"],
+.tl-nav-item[aria-current="true"] {
+    background: var(--tl-accent-soft, var(--accent-soft));
+    color: var(--tl-accent, var(--accent));
+}
+
+.tl-nav-group {
+    margin: 14px 10px 4px;
+    color: var(--text-faint);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tl-nav-group:first-child {
+    margin-top: 2px;
+}
+
+/* one level of sub-entries: <details class="tl-nav-sub"><summary class="tl-nav-item">… */
+.tl-nav-sub > summary {
+    list-style: none;
+}
+
+.tl-nav-sub > summary::-webkit-details-marker {
+    display: none;
+}
+
+.tl-nav-sub > summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin: 0 3px 0 auto;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--tl-dur-fast, 0.15s) var(--tl-ease, ease);
+}
+
+.tl-nav-sub[open] > summary::after {
+    transform: rotate(45deg);
+}
+
+.tl-nav-sub > :not(summary) {
+    padding-left: 38px;
+}
+
+/* the icon rail (desktop only — below 900px the drawer is always full width):
+   labels, counts and sub-entries give way to the icons */
+@media (min-width: 901px) {
+    teals-sidenav[collapsed] .tl-nav-item {
+        justify-content: center;
+        gap: 0;
+        padding-inline: 0;
+        font-size: 0;
+    }
+
+    teals-sidenav[collapsed] .tl-nav-item > :not(teals-icon),
+    teals-sidenav[collapsed] .tl-nav-sub > summary::after,
+    teals-sidenav[collapsed] .tl-nav-sub > :not(summary) {
+        display: none;
+    }
+
+    teals-sidenav[collapsed] .tl-nav-group {
+        height: 1px;
+        margin: 10px 6px;
+        overflow: hidden;
+        background: var(--border-muted);
+        color: transparent;
+    }
+
+    teals-sidenav[collapsed] .tl-nav-group:first-child {
+        display: none;
+    }
+}
+
+/* ---------- narrow viewports ----------
+   Two tiers. At 900px the *shell model* changes: a fixed-height page is right
+   on a desktop and wrong on a phone, where every panel would be squeezed into
+   what is left after the navbar and the footer — a tab showing a sliver of
+   itself, with the rest unreachable. So the page goes back to document flow and
+   the document scrolls. At 720px only the density gives.
+   Opt out of the flow tier with <body class="tl-shell-fixed"> (kiosk apps that
+   really do want a fixed viewport at every width). */
+
+@media (max-width: 900px) {
+    /* the drawer leaves the grid and goes off-canvas (see teals-sidenav) */
+    body:has(> teals-sidenav) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body:has(> teals-sidenav) > main,
+    body:has(> teals-sidenav) > teals-footer {
+        grid-column: 1;
+    }
+
+    body:not(.tl-shell-fixed) {
+        height: auto;
+        min-height: 100dvh;
+    }
+
+    body:not(.tl-shell-fixed) main {
+        overflow: visible;
+    }
+
+    /* panels size to their content and let the page scroll past them, instead
+       of each becoming its own little scrolling window */
+    body:not(.tl-shell-fixed) .tl-tab-panel.active,
+    body:not(.tl-shell-fixed) [data-subtab-panel].active {
+        flex: 0 0 auto;
+    }
+
+    body:not(.tl-shell-fixed) .tl-tab-panel.scroll.active,
+    body:not(.tl-shell-fixed) [data-subtab-panel].scroll.active,
+    body:not(.tl-shell-fixed) .tl-card-body.scroll {
+        overflow-y: visible;
+    }
+
+    body:not(.tl-shell-fixed) .tl-card.fill,
+    body:not(.tl-shell-fixed) .tl-card.fit {
+        flex: 0 0 auto;
+        max-height: none;
+    }
+
+    /* a rail stacks above the content it flanked; sticky would park it over
+       the page it is scrolling with */
+    body:not(.tl-shell-fixed) .tl-stack.sticky {
+        position: static;
+    }
+
+    /* the one thing that must stay capped: an unbounded log would otherwise
+       make the document as tall as its history */
+    body:not(.tl-shell-fixed) teals-log-view {
+        max-height: 70dvh;
+    }
+}
+
+@media (max-width: 720px) {
+    main {
+        padding: var(--tl-main-pad, 16px 12px);
+    }
+
+    body.tl-shell-wide {
+        --tl-main-pad: 16px 12px;
+    }
+
+    .tl-meta.stack {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+
+    .tl-meta.stack dd + dt {
+        margin-top: 8px;
+    }
+
+    .tl-grid.cols-2,
+    .tl-grid.cols-3,
+    .tl-grid.cols-4 {
+        grid-template-columns: 1fr;
+    }
+
+    /* a toolbar's trailing buttons wrap to their own full-width line instead
+       of squeezing the control before them */
+    .tl-toolbar > .tl-spacer {
+        flex-basis: 100%;
+        height: 0;
+    }
+
+    .tl-card-header,
+    .tl-card-footer {
+        padding: 8px 10px;
+    }
+
+    .tl-card-body {
+        padding: 10px;
+    }
+
+    .tl-table th,
+    .tl-table td {
+        padding: 6px 8px;
+    }
+
+    /* past four columns a squeezed table is unreadable, so scroll it instead —
+       the same floor .tl-table.wide asks for, applied where it always hurts.
+       Ancestors must be able to shrink — see .tl-table.wide above. */
+    .tl-table:has(> thead > tr > th:nth-child(5)) {
+        min-width: var(--tl-table-min-width, 620px);
+    }
+
+    .tl-stat-number {
+        font-size: 1.5rem;
+    }
+
+    dialog.tl-dialog {
+        padding: 18px 16px;
+    }
+
+    .tl-toast-stack {
+        right: 10px;
+        left: 10px;
+        bottom: 10px;
+    }
+
+    .tl-toast {
+        max-width: none;
+    }
+}

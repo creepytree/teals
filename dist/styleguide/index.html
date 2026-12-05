@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<!--
+  The teals styleguide: every component, class and JS API of the catalog, one panel per topic.
+  Source: web/styleguide/. `npm run build` writes dist/styleguide/ (the mark and the version filled
+  in), which loads the bundle beside it, so it is served as-is (GitHub Pages, any static host).
+  Keep it complete: whatever the catalog gains gets a demo in the panel it belongs to.
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>teals &middot; styleguide</title>
+        
+        <link rel="icon" data-tl-tint href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%238b94a7'/></svg>">
+        <link rel="stylesheet" href="../bundle/teals.css">
+        
+    <style>
+        /* styleguide-only helpers; everything shown is the framework's own */
+        .sg-hint { margin: 0 0 12px; color: var(--text-muted); font-size: 0.85rem; max-width: 820px; }
+        .sg-demo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+        .sg-demo.top { align-items: flex-start; }
+        .sg-narrow { max-width: 560px; }
+        .sg-wide { max-width: 900px; }
+        .sg-box { display: flex; flex-direction: column; flex-shrink: 0; margin-bottom: 18px; }
+        section.tl-tab-panel > h2:not(:first-child) { margin-top: 30px; }
+        .sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .sg-swatch { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg-raised); font-size: 0.8rem; }
+        .sg-swatch > div { height: 44px; }
+        .sg-swatch > p { margin: 0; padding: 7px 10px; }
+        .sg-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; padding: 0; }
+        .sg-anchor-panel { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-raised); color: var(--text); box-shadow: var(--shadow); }
+    </style>
+
+        <link rel="modulepreload" href="../bundle/lit-vendor.js">
+        <script type="module" src="../bundle/teals.js"></script>
+    </head>
+    <body class="tl-shell-wide" data-teals-slug="teals-styleguide">
+
+            <teals-navbar brand="Teals" glow="logo">
+                <svg slot="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor">
+  <path d="M169.6,352.9C176.1,357.5 182.4,362.2 189.1,366.4C198.9,372.6 209.5,377.2 220.7,380.5C232.4,384 244.3,385.8 256.6,385.5C270.9,385.2 284.6,382.1 297.7,376.5C306,373 313.7,368.6 320.9,363.3C331.6,355.5 340.4,345.9 347.2,334.5C353.5,323.8 357.4,312.4 358.7,300.1C360,288.5 359.1,277 355.7,265.8C352.4,255.3 347.2,245.7 340.3,237.1C337.6,233.8 334.7,230.6 331.8,227.5C329.1,224.6 326.2,221.8 323.4,219C321.9,217.5 322,216.7 323.9,215.8C335.9,209.6 347.9,203.3 360,197.4C367.9,193.5 376,190.1 384,186.4C390.3,183.6 396,184.6 401.2,189C406.1,193.1 410.9,197.3 415.7,201.6C418.6,204.2 421.5,206.8 424.1,209.6C431.6,217.6 438.4,226.2 444,235.7C451.3,248.2 455.8,261.7 458,275.9C460.2,290 460.1,304.1 457.5,318.1C455.3,329.9 451.7,341.1 446.6,351.9C442.3,361 436.7,369.3 430.3,377.1C424.9,383.7 418.7,389.5 412.1,395C403.2,402.4 393.5,408.7 383.4,414.5C369.5,422.4 355,428.7 339.9,434.1C327.6,438.5 314.9,441.9 302,444.5C288.3,447.1 274.5,448.8 260.5,449.2C246.9,449.6 233.4,448.7 219.9,446.9C202.9,444.7 186.4,440.7 170.3,434.9C160.2,431.4 150.4,427.1 141,422.1C129.5,416.1 118.6,409.2 108.5,401.1C102.6,396.5 97.1,391.5 91.5,386.5C87.8,383.1 84.1,379.6 80.8,375.8C75.4,369.5 70.2,363 65.2,356.4C61.5,351.5 63.1,346.3 68.6,343.6C77.6,339 86.7,334.4 95.8,329.9C106.9,324.3 118,318.9 129.1,313.5C132.5,311.9 133.1,312.1 135.3,314.9C140.5,321.6 145.4,328.5 151,334.9C155.6,340.2 160.9,344.8 166,349.7C167.1,350.8 168.3,351.8 169.6,352.9zM285.4,362.1C275.3,365.8 265.1,367.5 254.5,367.5C239.7,367.6 225.8,364 212.3,358.2C201.9,353.7 192.5,347.7 183.4,341.1C180.4,338.9 177.7,336.3 174.9,333.8C171.8,330.9 168.5,328.2 165.8,325C160.7,319.2 156,313.1 151.2,307.1C149.5,305 149.7,304.7 152,303.6C159.9,299.7 167.8,295.8 175.7,291.9C184,287.8 192.2,283.6 200.4,279.4C209.9,274.4 219.4,269.3 228.9,264.1C240,258.1 251.1,251.9 262.1,245.7C271.5,240.4 280.8,235 290.3,229.8C295.4,226.9 300.9,226.1 306.3,229.2C308.9,230.7 311.3,232.6 313.6,234.5C319.4,239.3 324.2,245 328.2,251.3C337.7,266.1 341.7,282.3 339.5,299.8C338.4,308.4 335.6,316.5 331.1,324.1C327.9,329.6 324.3,334.7 319.9,339.3C313.3,346.5 305.7,352.4 297,356.8C293.3,358.8 289.4,360.3 285.4,362.1zM341.7,186.7C332.1,191.7 322.6,196.6 313.2,201.5C312.5,201.9 311.8,202.4 311.1,202.8C308.2,204 306.8,203.6 304.9,201.7C300,196.9 294.9,192.4 290,187.5C281.3,178.7 274.5,168.6 270.7,156.8C266.5,144 266.3,131.2 270.3,118.3C273.3,108.8 278.1,100.4 284.4,92.8C291.1,84.8 299.1,78.2 308.3,73.1C321.2,65.9 335,62.4 349.8,63C363.8,63.5 376.6,67.8 388.4,75.3C393.6,78.6 398.2,82.5 402.3,87C410.3,95.7 412.1,105.8 409.1,116.9C406.9,125.1 403.4,132.7 398.5,139.5C394.5,145.2 390.3,150.8 385.8,156C380.8,161.6 375.5,166.9 370,172C367.6,174.4 364.4,176 361.3,177.6C354.9,180.7 348.3,183.6 341.7,186.7zM79,319.4C72.3,322.6 65.7,326.1 59,329.1C53.7,331.5 49.1,330.8 45,324.4C40.4,317.3 35.6,310.3 31.7,302.8C24.9,289.6 19.6,275.7 16.7,261.1C16.2,258.4 16,255.5 16.4,252.8C16.9,249.1 20.6,247.5 23.8,249.3C27,251.2 29.9,253.5 33,255.5C39.6,259.8 46.2,264.1 52.9,268.2C55.4,269.8 58.3,270.9 61,272.2C61.9,272.5 62.8,272.7 63.8,272.7C66.1,272.8 67,271.5 65.9,269.5C64.5,267 63,264.6 61.3,262.3C53.2,251.5 45.4,240.5 39.8,228.1C35.7,218.9 32.5,209.6 32.8,199.3C33,194.7 36,191.7 40.7,191.5C45.6,191.4 50.3,193 54.8,194.7C64.9,198.3 74.3,203.3 83,209.5C88.5,213.4 93.6,217.8 97.3,223.5C99.7,227 100.5,231.1 101.5,235.2C104.8,248.3 108.6,261.3 113.7,273.8C116.7,281.1 120.2,288.2 123.6,295.2C124.3,296.8 124,297.5 122.6,298.2C108.9,304.8 95.2,311.6 81.5,318.3C80.8,318.6 80,319 79,319.4zM470.5,137.4C475.7,137.7 480.7,138.1 485.7,138.5C489,138.8 492,139.7 493.9,142.8C496,146.2 494.6,149.3 492.8,152C489.1,157.5 484,161.3 478.3,164.5C468,170.3 456.9,172.8 445.3,173.9C432.5,175.1 419.8,174.4 407.1,173.1C404.8,172.9 402.5,172.5 400.4,171.8C398,170.9 397.7,168.7 399.5,166.9C404.7,161.3 409.5,155.4 413.6,148.9C418.5,141.3 422.4,133.2 424.7,124.3C424.9,123.5 425.2,122.7 425.5,121.8C426.4,119.3 428.3,118.5 430.8,120C432.8,121.2 434.7,122.8 436.6,124.3C445.2,130.9 454.9,134.7 465.5,136.6C467.1,136.9 468.8,137.1 470.5,137.4zM122.8,250C122,247 121.1,244.1 120.6,241.2C119.5,235.7 123.2,232.1 128.5,233.7C133.4,235.2 138.1,237.2 142.8,239.3C155.1,244.8 167.3,250.4 179.5,256C182.3,257.4 185.1,258.8 187.9,260.3C190.8,261.8 191.3,264.2 188.7,266.2C186.3,268 183.6,269.3 180.9,270.7C173,274.7 165,278.6 157.1,282.4C152.6,284.6 148,286.8 143.5,288.8C141.3,289.8 140,289.5 138.9,287.4C136.3,282.7 133.7,278.1 131.7,273.2C128.5,265.6 125.8,257.8 122.8,250z"/>
+</svg>
+
+            </teals-navbar>
+
+    <teals-sidenav active="actions" label="Styleguide">
+        
+        <div class="tl-nav-group">Components</div>
+        <button class="tl-nav-item" data-panel="actions"><teals-icon name="pointer"></teals-icon><span>Actions</span></button>
+        <button class="tl-nav-item" data-panel="forms"><teals-icon name="form"></teals-icon><span>Forms</span></button>
+        <button class="tl-nav-item" data-panel="overlays"><teals-icon name="window"></teals-icon><span>Overlays</span></button>
+        <button class="tl-nav-item" data-panel="feedback"><teals-icon name="bell"></teals-icon><span>Feedback</span></button>
+        
+        <div class="tl-nav-group">Content</div>
+        <button class="tl-nav-item" data-panel="data"><teals-icon name="table"></teals-icon><span>Data</span></button>
+        <button class="tl-nav-item" data-panel="streams"><teals-icon name="terminal"></teals-icon><span>Logs & chat</span></button>
+        <button class="tl-nav-item" data-panel="typography"><teals-icon name="type"></teals-icon><span>Typography</span></button>
+        
+        <div class="tl-nav-group">Page</div>
+        <button class="tl-nav-item" data-panel="layout"><teals-icon name="grid"></teals-icon><span>Layout</span></button>
+        <button class="tl-nav-item" data-panel="navigation"><teals-icon name="compass"></teals-icon><span>Navigation</span></button>
+        <button class="tl-nav-item" data-panel="theming"><teals-icon name="palette"></teals-icon><span>Theming</span></button>
+        <button class="tl-nav-item" data-panel="login"><teals-icon name="log-in"></teals-icon><span>Login</span></button>
+    </teals-sidenav>
+
+            <main>
+
+<section data-tab-panel="actions" class="tl-tab-panel scroll active">
+    <h2>Buttons</h2>
+    <p class="sg-hint">&lt;teals-button&gt; — variant default / primary / danger / soft / soft-danger / outline; active, disabled, toggle.</p>
+    <div class="sg-demo">
+        <teals-button>default</teals-button>
+        <teals-button variant="primary">primary</teals-button>
+        <teals-button variant="danger">danger</teals-button>
+        <teals-button variant="soft">soft</teals-button>
+        <teals-button variant="soft-danger">soft-danger</teals-button>
+        <teals-button variant="outline">outline</teals-button>
+        <teals-button active>active</teals-button>
+        <teals-button disabled>disabled</teals-button>
+        <teals-button toggle>toggle me</teals-button>
+    </div>
+    <p class="sg-hint">loading — a spinner over the faded label; the button keeps its width and drops clicks.</p>
+    <div class="sg-demo">
+        <teals-button variant="primary" loading>saving…</teals-button>
+        <teals-button loading>refresh</teals-button>
+        <teals-button variant="soft" onclick="this.loading = true; setTimeout(() => this.loading = false, 1600)">click to load 1.6s</teals-button>
+    </div>
+    <p class="sg-hint">Tone classes .tl-ok / .tl-warn / .tl-danger re-point the accent of whatever is inside them.</p>
+    <div class="sg-demo">
+        <teals-button variant="soft" class="tl-ok">soft tl-ok</teals-button>
+        <teals-button variant="soft" class="tl-warn">soft tl-warn</teals-button>
+        <teals-button variant="primary" class="tl-ok">primary tl-ok</teals-button>
+        <teals-button variant="primary" class="tl-warn">primary tl-warn</teals-button>
+        <teals-button variant="primary" class="tl-danger">primary tl-danger</teals-button>
+    </div>
+
+    <h2>Icon buttons</h2>
+    <p class="sg-hint">&lt;teals-icon-button icon="…" label="…"&gt; — a link with href; active / toggle; circle / small; variant soft / soft-danger; loading; or a slotted &lt;svg&gt;.</p>
+    <div class="sg-demo">
+        <teals-icon-button icon="pencil" label="Edit"></teals-icon-button>
+        <teals-icon-button icon="upload" label="Export" active></teals-icon-button>
+        <teals-icon-button icon="pin" label="Pin (toggle)" toggle></teals-icon-button>
+        <teals-icon-button icon="settings" label="Settings (link)" href="#"></teals-icon-button>
+        <teals-icon-button icon="rotate-cw" label="Refresh" circle></teals-icon-button>
+        <teals-icon-button icon="x" label="Close" small></teals-icon-button>
+        <teals-icon-button icon="trash-2" label="Delete" circle small></teals-icon-button>
+        <span class="tl-divider"></span>
+        <teals-icon-button variant="soft" icon="cloud-download" label="Soft"></teals-icon-button>
+        <teals-icon-button variant="soft" class="tl-warn" icon="upload" label="Soft warn"></teals-icon-button>
+        <teals-icon-button variant="soft-danger" icon="trash-2" label="Soft danger"></teals-icon-button>
+        <teals-icon-button icon="rotate-cw" label="Refreshing" loading></teals-icon-button>
+        <teals-icon-button label="Custom svg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>
+        </teals-icon-button>
+    </div>
+
+    <h2>Icons</h2>
+    <p class="sg-hint">&lt;teals-icon name="…"&gt; — the framework ships no icons: an app registers its own once with <code>teals.registerIcons({…})</code> / <code>registerIcon(name, svg)</code>, as this page does. Inherits currentColor, sizes in em; <code>size</code> for a one-off.</p>
+    <div class="sg-demo" style="font-size: 1.5rem">
+        <teals-icon name="house"></teals-icon>
+        <teals-icon name="search"></teals-icon>
+        <teals-icon name="bell"></teals-icon>
+        <teals-icon name="settings"></teals-icon>
+        <teals-icon name="triangle-alert" style="color: var(--warn)"></teals-icon>
+        <teals-icon name="circle-check" style="color: var(--ok)"></teals-icon>
+        <teals-icon name="heart" style="color: var(--danger)"></teals-icon>
+        <teals-icon name="rocket" size="34px" style="color: var(--accent)"></teals-icon>
+    </div>
+
+    <h2>Tooltip</h2>
+    <p class="sg-hint">&lt;teals-tooltip text="…" placement="top|bottom|left|right"&gt; wraps its target; works over a disabled control, where a native title does not.</p>
+    <div class="sg-demo" style="gap: 20px">
+        <teals-tooltip text="A top tooltip"><teals-button>hover me</teals-button></teals-tooltip>
+        <teals-tooltip placement="bottom" text="Locked while the model is pinned"><teals-button disabled>disabled</teals-button></teals-tooltip>
+        <teals-tooltip placement="right" text="Delete permanently"><teals-icon-button icon="trash-2" label="Delete" circle></teals-icon-button></teals-tooltip>
+    </div>
+</section>
+
+<section data-tab-panel="forms" class="tl-tab-panel scroll">
+    <h2>Inputs</h2>
+    <p class="sg-hint">Plain inputs are styled in place; &lt;teals-search&gt; (debounced <code>search</code> event), &lt;teals-select&gt; and &lt;teals-textarea rows / autosize&gt; take part in forms.</p>
+    <form class="tl-stack sg-narrow" onsubmit="return false">
+        <input type="text" placeholder="text input">
+        <teals-search placeholder="teals-search"></teals-search>
+        <teals-select placeholder="teals-select">
+            <option value="a">Option A</option>
+            <option value="b">Option B</option>
+            <option value="c">Option C</option>
+        </teals-select>
+        <teals-textarea rows="3" placeholder="teals-textarea rows=3"></teals-textarea>
+        <teals-textarea rows="1" autosize placeholder="teals-textarea rows=1 autosize — grows while you type"></teals-textarea>
+        <div class="tl-row"><teals-button type="submit" variant="primary">submit</teals-button><teals-button>cancel</teals-button></div>
+    </form>
+
+    <h2>Fields</h2>
+    <p class="sg-hint">.tl-field wraps a .tl-label, the control and a .tl-hint or .tl-form-error; <code>.invalid</code> tints the control. .tl-static is a read-only value with an input's geometry (.mono, .empty).</p>
+    <div class="tl-grid cols-2 sg-wide">
+        <label class="tl-field">
+            <span class="tl-label">Model name</span>
+            <input type="text" placeholder="llama3:8b">
+            <span class="tl-hint">Shown in the model list.</span>
+        </label>
+        <label class="tl-field invalid">
+            <span class="tl-label">Context size</span>
+            <input type="number" value="999999">
+            <span class="tl-form-error">Above the model's maximum.</span>
+        </label>
+        <label class="tl-field">
+            <span class="tl-label">Temperature</span>
+            <input type="range" min="0" max="100" value="35">
+        </label>
+        <label class="tl-field">
+            <span class="tl-label">Weights file</span>
+            <input type="file">
+        </label>
+        <label class="tl-field">
+            <span class="tl-label">Expires</span>
+            <input type="date" value="2026-08-01">
+        </label>
+        <label class="tl-field">
+            <span class="tl-label">Native select</span>
+            <select><option>plain &lt;select&gt;</option><option>styled too</option></select>
+        </label>
+        <div class="tl-field">
+            <span class="tl-label">Data directory <span class="tl-muted">.tl-static.mono</span></span>
+            <div class="tl-static mono">/var/lib/models</div>
+        </div>
+        <div class="tl-field">
+            <span class="tl-label">Notes <span class="tl-muted">.tl-static.empty</span></span>
+            <div class="tl-static empty">not set</div>
+        </div>
+    </div>
+
+    <h2>Checks and switches</h2>
+    <p class="sg-hint">Native checkbox and radio, restyled; .tl-switch is the same checkbox on a track. .tl-field-row puts the control first.</p>
+    <div class="sg-demo" style="gap: 18px">
+        <label class="tl-field tl-field-row"><input type="checkbox" checked> checked</label>
+        <label class="tl-field tl-field-row"><input type="checkbox"> unchecked</label>
+        <label class="tl-field tl-field-row"><input type="checkbox" id="sg-indeterminate"> indeterminate</label>
+        <label class="tl-field tl-field-row"><input type="checkbox" disabled checked> disabled</label>
+        <label class="tl-field tl-field-row"><input type="radio" name="sg-radio" checked> radio one</label>
+        <label class="tl-field tl-field-row"><input type="radio" name="sg-radio"> radio two</label>
+        <label class="tl-field tl-field-row"><input type="checkbox" class="tl-switch" checked> switch on</label>
+        <label class="tl-field tl-field-row"><input type="checkbox" class="tl-switch"> switch off</label>
+    </div>
+
+    <h2>Forms in a dialog</h2>
+    <p class="sg-hint">teals.form(message, { fields }) — one dialog, many fields, resolved keyed by name. Field types: text / number / select / textarea / checkbox, <code>pairs</code> (.tl-pairs: repeating key / value rows) and <code>static</code> (.tl-static: read-only). required, min / max and validate hold it open.</p>
+    <div class="sg-demo">
+        <teals-button variant="primary" onclick="sgForm()">form with every field type</teals-button>
+        <teals-button variant="outline" onclick="sgValidated()">validated form</teals-button>
+    </div>
+</section>
+
+<section data-tab-panel="overlays" class="tl-tab-panel scroll">
+    <h2>Popover</h2>
+    <p class="sg-hint">&lt;teals-popover placement="…"&gt; — an anchored panel in the top layer (escapes overflow), light-dismiss, same-trigger toggle. slot="trigger" is the anchor.</p>
+    <div class="sg-demo top" style="gap: 20px">
+        <teals-popover placement="bottom-start">
+            <teals-button slot="trigger" variant="outline">bottom-start ▾</teals-button>
+            <div style="width: 200px">The panel's left edge sits on the trigger.</div>
+        </teals-popover>
+        <teals-popover placement="bottom-end">
+            <teals-button slot="trigger" variant="outline">bottom-end ▾</teals-button>
+            <div style="width: 200px">The panel's right edge sits on the trigger.</div>
+        </teals-popover>
+        <teals-popover placement="right-start">
+            <teals-icon-button slot="trigger" icon="settings" label="Options" circle></teals-icon-button>
+            <div style="min-width: 160px">Opens to the right.</div>
+        </teals-popover>
+    </div>
+
+    <h2>Menu</h2>
+    <p class="sg-hint">.tl-menu inside a popover makes it a menu: .tl-menu-item rows (button, link, or a label around a switch; .danger), .tl-menu-sep, .tl-menu-label. Arrow keys / Home / End move, Enter on the trigger focuses the first item, Esc returns to the trigger, picking an item closes (<code>data-keep-open</code> opts out).</p>
+    <div class="sg-demo">
+        <teals-popover placement="bottom-start">
+            <teals-button slot="trigger" variant="outline">Stack ▾</teals-button>
+            <div class="tl-menu">
+                <div class="tl-menu-label">web</div>
+                <button class="tl-menu-item"><teals-icon name="rotate-cw"></teals-icon>Restart</button>
+                <button class="tl-menu-item"><teals-icon name="cloud-download"></teals-icon>Pull images<small>⌘P</small></button>
+                <a class="tl-menu-item" href="#"><teals-icon name="pencil"></teals-icon>Edit compose</a>
+                <label class="tl-menu-item" data-keep-open>Auto-update <input type="checkbox" class="tl-switch" checked></label>
+                <hr class="tl-menu-sep">
+                <button class="tl-menu-item danger"><teals-icon name="trash-2"></teals-icon>Delete stack</button>
+            </div>
+        </teals-popover>
+    </div>
+
+    <h2>Anchor</h2>
+    <p class="sg-hint">teals.anchor(panel, target, { placement, gap, matchWidth }) — the placement engine under the popover, for your own panels: fixed position, flips when short of room, follows scroll; <code>update()</code> / <code>release()</code>.</p>
+    <div class="sg-demo">
+        <teals-button id="sg-anchor-target" onclick="sgAnchor()">toggle an anchored panel</teals-button>
+        <div id="sg-anchor-panel" class="sg-anchor-panel" popover="manual">Placed by teals.anchor() under the button, at least as wide.</div>
+    </div>
+
+    <h2>Dialogs</h2>
+    <p class="sg-hint">Native &lt;dialog class="tl-dialog"&gt; + showModal(), or the promise APIs on the same chrome: teals.confirm() → boolean, teals.prompt() → string | null, teals.modal({ title, content, actions }) for arbitrary content. teals.form() is under Forms.</p>
+    <div class="sg-demo">
+        <teals-button onclick="document.getElementById('sg-dialog').showModal()">&lt;dialog class="tl-dialog"&gt;</teals-button>
+        <teals-button onclick="teals.confirm('Reload the model list?').then(ok =&gt; teals.toast('confirm → ' + ok, ok ? 'ok' : 'info'))">confirm</teals-button>
+        <teals-button variant="danger" onclick="teals.confirm('Delete this model?\nThis cannot be undone.', { title: 'Delete model', confirmLabel: 'Delete', danger: true }).then(ok =&gt; teals.toast('confirm → ' + ok, ok ? 'danger' : 'info'))">danger confirm</teals-button>
+        <teals-button onclick="teals.prompt('Save the context as:', { placeholder: 'name', value: 'default' }).then(v =&gt; teals.toast('prompt → ' + (v === null ? '(cancelled)' : v), v === null ? 'info' : 'ok'))">prompt</teals-button>
+        <teals-button variant="outline" onclick="sgModal()">modal</teals-button>
+    </div>
+    <dialog id="sg-dialog" class="tl-dialog">
+        <form method="dialog" class="tl-stack">
+            <h3>Example dialog</h3>
+            <label class="tl-field"><span class="tl-label">Name</span><input type="text" placeholder="text input"></label>
+            <teals-textarea rows="3" placeholder="teals-textarea inside a dialog"></teals-textarea>
+            <div class="tl-row" style="justify-content: flex-end">
+                <teals-button onclick="this.closest('dialog').close()">cancel</teals-button>
+                <teals-button type="submit" variant="primary">save</teals-button>
+            </div>
+        </form>
+    </dialog>
+</section>
+
+<section data-tab-panel="feedback" class="tl-tab-panel scroll">
+    <h2>Toasts</h2>
+    <p class="sg-hint">teals.toast(message, type, duration?) — info / ok / warn / danger in a .tl-toast-stack, auto-dismissed.</p>
+    <div class="sg-demo">
+        <teals-button onclick="teals.toast('Heads up: something happened', 'info')">info</teals-button>
+        <teals-button onclick="teals.toast('Saved', 'ok')">ok</teals-button>
+        <teals-button onclick="teals.toast('Careful with that', 'warn')">warn</teals-button>
+        <teals-button onclick="teals.toast('That failed', 'danger', 5000)">danger, 5s</teals-button>
+    </div>
+
+    <h2>Alerts</h2>
+    <p class="sg-hint">.tl-alert — the standing counterpart to a toast, a message that belongs to the page: neutral, .accent, .ok, .warn, .danger; .tl-alert-title for a heading.</p>
+    <div class="tl-stack gap-sm sg-narrow">
+        <div class="tl-alert">Neutral note — no status attached.</div>
+        <div class="tl-alert accent"><div><span class="tl-alert-title">Pull in progress</span>qwen2.5-coder:14b is downloading.</div></div>
+        <div class="tl-alert ok">All models verified.</div>
+        <div class="tl-alert warn">Disk is at 91% — new pulls may fail.</div>
+        <div class="tl-alert danger"><div><span class="tl-alert-title">Connection lost</span>Retrying every 5s.</div></div>
+    </div>
+
+    <h2>Progress</h2>
+    <p class="sg-hint">&lt;teals-progress value max&gt;, or indeterminate while the total is unknown.</p>
+    <div class="tl-stack sg-narrow">
+        <teals-progress value="35"></teals-progress>
+        <teals-progress value="80" class="tl-ok"></teals-progress>
+        <teals-progress indeterminate></teals-progress>
+    </div>
+
+    <h2>Busy</h2>
+    <p class="sg-hint">.tl-spinner (.small / .large) — a request is in flight. &lt;teals-dots variant="flash|fade|wave|pulse" look="smooth|classic"&gt; — something is being produced. .tl-skeleton shimmers in place of content.</p>
+    <div class="sg-demo" style="gap: 18px">
+        <span class="tl-spinner small"></span>
+        <span class="tl-spinner"></span>
+        <span class="tl-spinner large"></span>
+        <span class="tl-spinner tl-warn"></span>
+        <span class="tl-muted"><span class="tl-spinner small"></span> loading models…</span>
+    </div>
+    <div class="sg-demo" style="gap: 22px">
+        <span>flash <teals-dots variant="flash"></teals-dots></span>
+        <span>fade <teals-dots variant="fade"></teals-dots></span>
+        <span>wave <teals-dots variant="wave"></teals-dots></span>
+        <span>pulse <teals-dots variant="pulse"></teals-dots></span>
+    </div>
+    <div class="sg-demo" style="gap: 28px; padding-top: 24px">
+        <teals-dots look="classic" variant="flash"></teals-dots>
+        <teals-dots look="classic" variant="fade"></teals-dots>
+        <teals-dots look="classic" variant="wave"></teals-dots>
+        <teals-dots look="classic" variant="pulse"></teals-dots>
+    </div>
+    <div class="tl-card sg-narrow">
+        <div class="tl-card-body tl-stack">
+            <div class="tl-skeleton" style="height: 14px; width: 45%"></div>
+            <div class="tl-skeleton" style="height: 10px"></div>
+            <div class="tl-skeleton" style="height: 10px; width: 80%"></div>
+        </div>
+    </div>
+
+    <h2>Empty state</h2>
+    <p class="sg-hint">.tl-empty — the app's logo (here the teals mark) as a faint, breathing accent watermark; no watermark without a logo.</p>
+    <div class="tl-card sg-narrow">
+        <div class="tl-card-header">Models</div>
+        <div class="tl-card-body">
+            <div class="tl-empty">
+                <p class="tl-empty-title">No models yet</p>
+                <p class="tl-hint">Pull one to get started.</p>
+                <div style="margin-top: 10px"><teals-button variant="soft">pull a model</teals-button></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section data-tab-panel="data" class="tl-tab-panel scroll">
+    <h2>Badges and stats</h2>
+    <p class="sg-hint">.tl-badge — neutral, .ok / .warn / .danger / .accent. .tl-stat-number / .tl-stat-caption — metric tiles in a card body.</p>
+    <div class="sg-demo">
+        <span class="tl-badge">neutral</span>
+        <span class="tl-badge ok">ready</span>
+        <span class="tl-badge warn">degraded</span>
+        <span class="tl-badge danger">error</span>
+        <span class="tl-badge accent">7 ctx</span>
+        <span class="tl-badge ok"><teals-icon name="check"></teals-icon> pinned</span>
+    </div>
+    <div class="tl-grid cols-4 sg-wide">
+        <div class="tl-card"><div class="tl-card-header quiet">Models</div><div class="tl-card-body"><div class="tl-stat-number">12</div><div class="tl-stat-caption">installed</div></div></div>
+        <div class="tl-card"><div class="tl-card-header quiet">Running</div><div class="tl-card-body"><div class="tl-stat-number">3</div><div class="tl-stat-caption">containers</div></div></div>
+        <div class="tl-card"><div class="tl-card-header quiet">Storage</div><div class="tl-card-body"><div class="tl-stat-number">48 GB</div><div class="tl-stat-caption">used</div></div></div>
+        <div class="tl-card"><div class="tl-card-header quiet">Uptime</div><div class="tl-card-body"><div class="tl-stat-number">3 d</div><div class="tl-stat-caption">since restart</div></div></div>
+    </div>
+
+    <h2>Facts, files and plain blocks</h2>
+    <p class="sg-hint">.tl-meta on a &lt;dl&gt; — label → value rows (.compact, .stack). .tl-tree — a file / folder list, the open entry by aria-current, .muted, nested &lt;details&gt;. .tl-plain — a structural pre / list without the prose styling.</p>
+    <div class="tl-grid cols-3 sg-wide">
+        <div class="tl-card">
+            <div class="tl-card-header">.tl-meta</div>
+            <div class="tl-card-body">
+                <dl class="tl-meta">
+                    <dt>Image</dt><dd><code>nginx:1.27.3</code></dd>
+                    <dt>Ports</dt><dd>8080 → 80 <span class="tl-badge ok">tcp</span></dd>
+                    <dt>Container</dt><dd>web-nginx-1</dd>
+                    <dt>Uptime</dt><dd>3 days</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="tl-card">
+            <div class="tl-card-header">.tl-tree</div>
+            <div class="tl-card-body">
+                <ul class="tl-tree">
+                    <li><button class="tl-tree-item" aria-current="true"><teals-icon name="file"></teals-icon><span>compose.yml</span><small>1.2 kB</small></button></li>
+                    <li><button class="tl-tree-item"><teals-icon name="file"></teals-icon><span>.env</span><small>184 B</small></button></li>
+                    <li><span class="tl-tree-item muted"><teals-icon name="file"></teals-icon><span>compose.yml.bak</span><small>backup</small></span></li>
+                    <li><details open><summary class="tl-tree-item"><teals-icon name="folder"></teals-icon><span>data/</span></summary>
+                        <ul class="tl-tree">
+                            <li><span class="tl-tree-item muted"><teals-icon name="folder"></teals-icon><span>html/</span><small>mount</small></span></li>
+                        </ul></details></li>
+                </ul>
+            </div>
+        </div>
+        <div class="tl-card">
+            <div class="tl-card-header">pre.tl-plain</div>
+            <div class="tl-card-body">
+                <pre class="tl-plain">services:
+  web:
+    image: nginx:1.27.3
+    ports: ["8080:80"]</pre>
+            </div>
+        </div>
+    </div>
+
+    <h2>Table</h2>
+    <p class="sg-hint">.tl-table — sticky header over a sunken body; .zebra / .compact / .wide, .num cells, tr.selected, a tfoot. .tl-table-wrap is the scroll container the sticky header needs; a card body with .flush drops its padding.</p>
+    <div class="tl-card sg-wide">
+        <div class="tl-card-header">Models</div>
+        <div class="tl-card-body flush" style="max-height: 220px">
+            <div class="tl-table-wrap">
+                <table class="tl-table zebra">
+                    <thead><tr><th>Name</th><th>Family</th><th class="num">Params</th><th class="num">Size</th></tr></thead>
+                    <tbody>
+                        <tr><td>llama3:8b</td><td>llama</td><td class="num">8.0 B</td><td class="num">4.7 GB</td></tr>
+                        <tr class="selected"><td>qwen2.5-coder:14b</td><td>qwen2</td><td class="num">14.8 B</td><td class="num">9.0 GB</td></tr>
+                        <tr><td>gemma2:9b</td><td>gemma2</td><td class="num">9.2 B</td><td class="num">5.4 GB</td></tr>
+                        <tr><td>phi3:mini</td><td>phi3</td><td class="num">3.8 B</td><td class="num">2.2 GB</td></tr>
+                        <tr><td>mistral:7b</td><td>llama</td><td class="num">7.2 B</td><td class="num">4.1 GB</td></tr>
+                    </tbody>
+                    <tfoot><tr><td>5 models</td><td></td><td class="num">43.0 B</td><td class="num">25.4 GB</td></tr></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <h2>Sortable, filterable table</h2>
+    <p class="sg-hint">&lt;teals-table boxed sortable searchable heading sort&gt; — your &lt;table&gt; stays your markup; rows are reordered and hidden, never rebuilt. <code>data-value</code> sorts a formatted cell by its number, <code>data-sort="none"</code> opts a column out.</p>
+    <div class="sg-box sg-wide" style="height: 290px">
+        <teals-table boxed sortable searchable heading="Models" sort="Name" search-placeholder="Filter models" empty-text="No model matches that filter.">
+            <table class="tl-table compact zebra wide">
+                <thead><tr><th>Name</th><th>Family</th><th class="num">Params</th><th class="num">Size</th><th data-sort="none">Actions</th></tr></thead>
+                <tbody>
+                    
+                    <tr><td>llama3:8b</td><td>llama</td><td class="num" data-value="8.0">8.0 B</td><td class="num" data-value="4.7">4.7 GB</td><td><teals-icon-button icon="trash-2" label="Delete" small></teals-icon-button></td></tr>
+                    
+                    <tr><td>qwen2.5-coder:14b</td><td>qwen2</td><td class="num" data-value="14.8">14.8 B</td><td class="num" data-value="9.0">9.0 GB</td><td><teals-icon-button icon="trash-2" label="Delete" small></teals-icon-button></td></tr>
+                    
+                    <tr><td>gemma2:9b</td><td>gemma2</td><td class="num" data-value="9.2">9.2 B</td><td class="num" data-value="5.4">5.4 GB</td><td><teals-icon-button icon="trash-2" label="Delete" small></teals-icon-button></td></tr>
+                    
+                    <tr><td>phi3:mini</td><td>phi3</td><td class="num" data-value="3.8">3.8 B</td><td class="num" data-value="2.2">2.2 GB</td><td><teals-icon-button icon="trash-2" label="Delete" small></teals-icon-button></td></tr>
+                    
+                    <tr><td>mistral:7b</td><td>llama</td><td class="num" data-value="7.2">7.2 B</td><td class="num" data-value="4.1">4.1 GB</td><td><teals-icon-button icon="trash-2" label="Delete" small></teals-icon-button></td></tr>
+                    
+                    <tr><td>deepseek-r1:32b</td><td>qwen2</td><td class="num" data-value="32.8">32.8 B</td><td class="num" data-value="19.0">19.0 GB</td><td><teals-icon-button icon="trash-2" label="Delete" small></teals-icon-button></td></tr>
+                    
+                </tbody>
+            </table>
+        </teals-table>
+    </div>
+</section>
+
+<section data-tab-panel="streams" class="tl-tab-panel scroll">
+    <h2>Log view</h2>
+    <p class="sg-hint">&lt;teals-log-view src poll&gt; — fetch, level filter, follow and refresh built in; polling pauses while hidden. Bare, or <code>boxed heading="…"</code> in the card look. The entries are static samples.</p>
+    <div class="tl-grid cols-2">
+        <div class="sg-box" style="height: 280px"><teals-log-view src="log.json" poll="5"></teals-log-view></div>
+        <div class="sg-box" style="height: 280px"><teals-log-view boxed heading="Application log" src="log.json" poll="5"></teals-log-view></div>
+    </div>
+
+    <h2>Chat messages</h2>
+    <p class="sg-hint">&lt;teals-chat-message sender="user|assistant" label&gt; — content is slotted (markdown stays app-side), slot="actions" adds an action row, <code>streaming</code> shows dots while the reply arrives.</p>
+    <div class="sg-wide" style="max-width: 680px">
+        <teals-chat-message sender="user">Which models are loaded right now?</teals-chat-message>
+        <teals-chat-message sender="assistant" label="llama3">
+            Currently loaded: <code>llama3:8b</code> and <code>qwen2.5-coder:14b</code>, about 18&nbsp;GB together.
+        </teals-chat-message>
+        <teals-chat-message sender="user">
+            Unload the coder model, please.
+            <teals-icon-button slot="actions" icon="rotate-cw" label="Resend" circle small></teals-icon-button>
+            <teals-icon-button slot="actions" icon="x" label="Delete" circle small></teals-icon-button>
+        </teals-chat-message>
+        <teals-chat-message sender="assistant" label="llama3" streaming>Unloading <code>qwen2.5-coder:14b</code></teals-chat-message>
+        <teals-chat-message sender="assistant" label="llama3" streaming></teals-chat-message>
+    </div>
+</section>
+
+<section data-tab-panel="typography" class="tl-tab-panel scroll">
+    <h2>Plain elements</h2>
+    <p class="sg-hint">No classes: the framework styles h1–h4, p, lists, code, pre, kbd and hr. <code>--tl-font-scale</code> on :root scales the whole ramp (0.92 → a calmer ~14px UI).</p>
+    <div class="tl-card sg-wide">
+        <div class="tl-card-body">
+            <h1>Heading one</h1>
+            <h2>Heading two</h2>
+            <h3>Heading three</h3>
+            <h4>Heading four</h4>
+            <p>Body copy at 1.55 line-height. Inline <code>code</code> sits on a dim chip, a shortcut renders as <kbd>Ctrl</kbd> + <kbd>K</kbd>, and a <a href="#">link</a> takes the accent.</p>
+            <ul><li>list markers take the accent</li><li>tight margins — vertical space is scarce</li></ul>
+            <ol><li>ordered lists too</li><li>second item</li></ol>
+            <pre><code>teals.toast("saved", "ok")</code></pre>
+            <hr>
+            <p class="tl-hint">.tl-hint — secondary help text.</p>
+            <p class="tl-muted">.tl-muted — quieter text for anything secondary.</p>
+        </div>
+    </div>
+    <div class="sg-demo" style="margin-top: 14px">
+        <span class="tl-muted">--tl-font-scale:</span>
+        <teals-button onclick="document.documentElement.style.setProperty('--tl-font-scale', '0.92')">0.92</teals-button>
+        <teals-button onclick="document.documentElement.style.removeProperty('--tl-font-scale')">1 (default)</teals-button>
+        <teals-button onclick="document.documentElement.style.setProperty('--tl-font-scale', '1.08')">1.08</teals-button>
+    </div>
+</section>
+
+<section data-tab-panel="layout" class="tl-tab-panel scroll">
+    <h2>Page shells</h2>
+    <p class="sg-hint">The page is navbar, main, footer as children of &lt;body&gt;. Classes on &lt;body&gt; set the shell: none (1100px content cap), <code>tl-shell-wide</code> (1640px, what this page uses), <code>tl-shell-compact</code> (panel-width hosts: 10px gutters, no cap) and <code>tl-shell-fixed</code> (keeps the fixed-height shell below 900px, for kiosks and side panels). Try them on this page:</p>
+    <div class="sg-demo">
+        <teals-button onclick="sgShell('')">default</teals-button>
+        <teals-button onclick="sgShell('tl-shell-wide')">tl-shell-wide</teals-button>
+        <teals-button onclick="sgShell('tl-shell-compact')">tl-shell-compact</teals-button>
+    </div>
+
+    <h2>Primitives</h2>
+    <p class="sg-hint">.tl-row / .tl-stack (.gap-sm / .gap-lg), .tl-grid (auto-fill, or .cols-2 / -3 / -4), .tl-toolbar with a .tl-spacer pushing what follows right, .tl-divider between groups. All collapse to one column under 720px.</p>
+    <div class="tl-toolbar sg-wide">
+        <teals-search placeholder="search"></teals-search>
+        <span class="tl-divider"></span>
+        <teals-icon-button icon="rotate-cw" label="Refresh"></teals-icon-button>
+        <span class="tl-spacer"></span>
+        <teals-button variant="soft">action</teals-button>
+        <teals-button variant="primary">primary</teals-button>
+    </div>
+    <div class="tl-grid cols-3 sg-wide" style="margin-top: 10px">
+        <div class="tl-card"><div class="tl-card-body">.tl-grid.cols-3</div></div>
+        <div class="tl-card"><div class="tl-card-body">equal columns</div></div>
+        <div class="tl-card"><div class="tl-card-body">on one line</div></div>
+    </div>
+    <div class="tl-row sg-wide" style="margin-top: 10px">
+        <span class="tl-badge accent">.tl-row</span>
+        <span class="tl-muted">wraps, 8px gap, centred</span>
+        <span class="tl-spacer"></span>
+        <teals-button>far right</teals-button>
+    </div>
+
+    <h2>Cards</h2>
+    <p class="sg-hint">.tl-card with .tl-card-header (default, .section, .quiet) / .tl-card-body (.scroll, .dim, .flush) / .tl-card-footer.</p>
+    <div class="tl-grid cols-3 sg-wide">
+        <div class="tl-card">
+            <div class="tl-card-header">Default <span class="tl-muted">header line</span></div>
+            <div class="tl-card-body">Body content.</div>
+            <div class="tl-card-footer"><span class="tl-muted">footer</span><span class="tl-spacer"></span><teals-button variant="soft">action</teals-button></div>
+        </div>
+        <div class="tl-card">
+            <div class="tl-card-header section">Section</div>
+            <div class="tl-card-body dim">.dim — a sunken well.</div>
+        </div>
+        <div class="tl-card">
+            <div class="tl-card-header quiet">Quiet</div>
+            <div class="tl-card-body"><div class="tl-stat-number">12</div><div class="tl-stat-caption">a small tile</div></div>
+        </div>
+    </div>
+    <p class="sg-hint" style="margin-top: 14px">Your own controls go in the header line — the same look &lt;teals-log-view boxed&gt; and &lt;teals-subtabs boxed&gt; use.</p>
+    <div class="tl-card sg-wide">
+        <div class="tl-card-header">
+            Containers
+            <span class="tl-spacer"></span>
+            <teals-search placeholder="filter" style="width: 180px"></teals-search>
+            <teals-icon-button icon="rotate-cw" label="Refresh"></teals-icon-button>
+        </div>
+        <div class="tl-card-body">Any content.</div>
+    </div>
+
+    <h2>Card sizing — .fill and .fit</h2>
+    <p class="sg-hint">.fill stretches to its container; .fit sizes to its content, stops at the container and scrolls inside. Both boxes are 180px tall.</p>
+    <div class="tl-row gap-lg sg-wide" style="align-items: stretch">
+        
+        <div style="flex: 1; min-width: 240px; height: 180px; display: flex; flex-direction: column">
+            <div class="tl-card fill">
+                <div class="tl-card-header quiet">.fill — two rows</div>
+                <div class="tl-card-body flush"><div class="tl-table-wrap"><table class="tl-table compact"><tbody><tr><td>llama3:8b</td></tr><tr><td>phi3:mini</td></tr></tbody></table></div></div>
+            </div>
+        </div>
+        
+        <div style="flex: 1; min-width: 240px; height: 180px; display: flex; flex-direction: column">
+            <div class="tl-card fit">
+                <div class="tl-card-header quiet">.fit — two rows</div>
+                <div class="tl-card-body flush"><div class="tl-table-wrap"><table class="tl-table compact"><tbody><tr><td>llama3:8b</td></tr><tr><td>phi3:mini</td></tr></tbody></table></div></div>
+            </div>
+        </div>
+        
+    </div>
+
+    <h2>A rail beside a panel</h2>
+    <p class="sg-hint">.tl-stack.sticky sizes to its content and rides the top of its grid column instead of stretching into a second scroller.</p>
+    <div class="tl-grid cols-3 sg-wide">
+        <div class="tl-stack sticky">
+            <div class="tl-card"><div class="tl-card-header quiet">Loaded</div><div class="tl-card-body"><div class="tl-stat-number">2</div></div></div>
+            <div class="tl-card"><div class="tl-card-header quiet">Memory</div><div class="tl-card-body"><div class="tl-stat-number">18 GB</div></div></div>
+        </div>
+        <div class="tl-card" style="grid-column: span 2">
+            <div class="tl-card-header section">Panel beside the rail</div>
+            <div class="tl-card-body"><p>The rail keeps its own height; this panel owns the row's.</p><p class="tl-muted">Without .sticky the stack would stretch to match it.</p></div>
+        </div>
+    </div>
+
+    <h2>Entrances</h2>
+    <p class="sg-hint">.tl-animate-in fades content in when it is swapped in; .tl-animate-rise also lifts it into place. Both respect prefers-reduced-motion.</p>
+    <div class="sg-demo">
+        <teals-button onclick="sgReplay('sg-in', 'tl-animate-in')">replay .tl-animate-in</teals-button>
+        <teals-button onclick="sgReplay('sg-rise', 'tl-animate-rise')">replay .tl-animate-rise</teals-button>
+    </div>
+    <div class="tl-grid cols-2 sg-narrow">
+        <div id="sg-in" class="tl-card tl-animate-in"><div class="tl-card-body">.tl-animate-in</div></div>
+        <div id="sg-rise" class="tl-card tl-animate-rise"><div class="tl-card-body">.tl-animate-rise</div></div>
+    </div>
+</section>
+
+<section data-tab-panel="navigation" class="tl-tab-panel scroll">
+    <h2>Which navigation</h2>
+    <p class="sg-hint">Up to ~6 sections on one page: &lt;teals-tabs&gt; in the navbar, switching your .tl-tab-panel[data-tab-panel] sections (.active, .scroll). More, grouped or nested sections: &lt;teals-sidenav&gt; — what this page uses (<code>examples/static/index.html</code> shows navbar tabs). Tabs inside a section: &lt;teals-subtabs&gt;.</p>
+
+    <h2>Navbar</h2>
+    <p class="sg-hint">&lt;teals-navbar brand&gt; — slot="logo" for the app's own mark (the framework ships none; an inline svg in currentColor takes the accent and redraws a <code>&lt;link rel="icon" data-tl-tint&gt;</code>), slot="title" to replace the brand text, the default slot for tabs, slot="actions" for buttons; theme, flavor and accent controls are built in, <code>logout-href</code> adds logout. <code>glow</code> lights the logo, the title or both — try it on this page's navbar:</p>
+    <div class="sg-demo">
+        <teals-button onclick="sgGlow('')">glow=""</teals-button>
+        <teals-button onclick="sgGlow('logo')">glow="logo"</teals-button>
+        <teals-button onclick="sgGlow('title')">glow="title"</teals-button>
+        <teals-button onclick="sgGlow('logo title')">glow="logo title"</teals-button>
+    </div>
+
+    <h2>Sidenav</h2>
+    <p class="sg-hint">&lt;teals-sidenav&gt; as a direct child of &lt;body&gt;: .tl-nav-group headings, .tl-nav-item entries (icon, label span, optional .tl-badge), details.tl-nav-sub for one level of sub-entries. Entries are links (href, the current one by aria-current or the path) or panel switches (data-panel, emitting <code>tab-change</code>). An icon rail on desktop (stored per app), an off-canvas drawer below 900px opened from the navbar's menu button. <code>examples/static/admin.html</code> shows link mode with groups, counts and sub-entries.</p>
+    <div class="sg-demo">
+        <teals-button onclick="document.querySelector('teals-sidenav')?.toggleCollapsed()" >toggleCollapsed()</teals-button>
+        <teals-button onclick="document.querySelector('teals-sidenav')?.toggleDrawer()" >toggleDrawer() <span class="tl-muted">(below 900px)</span></teals-button>
+    </div>
+
+    <h2>Sub-tabs</h2>
+    <p class="sg-hint">&lt;teals-subtabs active heading&gt; — a scoped pill strip with its own panels, nestable inside a page tab: &lt;teals-tab slot="tab" panel&gt; buttons, &lt;div data-subtab-panel&gt; panels. Bare (heading and strip over a boxed area) or <code>boxed</code> as one card. Hidden panels pause visibility-aware children.</p>
+    <div class="tl-grid cols-2">
+        
+        <div class="sg-box" style="height: 260px">
+            <teals-subtabs active="models" heading="bare" >
+                <teals-tab slot="tab" panel="models">Models</teals-tab>
+                <teals-tab slot="tab" panel="prompt">Prompt</teals-tab>
+                <teals-tab slot="tab" panel="log">Log</teals-tab>
+                <div data-subtab-panel="models" class="scroll"><div class="tl-row"><teals-button variant="soft">llama3:8b</teals-button><teals-button variant="soft">qwen2.5-coder:14b</teals-button></div></div>
+                <div data-subtab-panel="prompt" class="scroll"><teals-textarea rows="4" placeholder="System prompt…"></teals-textarea></div>
+                <div data-subtab-panel="log"><teals-log-view src="log.json" poll="5"></teals-log-view></div>
+            </teals-subtabs>
+        </div>
+        
+        <div class="sg-box" style="height: 260px">
+            <teals-subtabs active="models" heading="boxed" boxed>
+                <teals-tab slot="tab" panel="models">Models</teals-tab>
+                <teals-tab slot="tab" panel="prompt">Prompt</teals-tab>
+                <teals-tab slot="tab" panel="log">Log</teals-tab>
+                <div data-subtab-panel="models" class="scroll"><div class="tl-row"><teals-button variant="soft">llama3:8b</teals-button><teals-button variant="soft">qwen2.5-coder:14b</teals-button></div></div>
+                <div data-subtab-panel="prompt" class="scroll"><teals-textarea rows="4" placeholder="System prompt…"></teals-textarea></div>
+                <div data-subtab-panel="log"><teals-log-view src="log.json" poll="5"></teals-log-view></div>
+            </teals-subtabs>
+        </div>
+        
+    </div>
+
+    <h2>Footer</h2>
+    <p class="sg-hint">&lt;teals-footer brand version author github&gt; — the bar at the bottom of this page.</p>
+</section>
+
+<section data-tab-panel="theming" class="tl-tab-panel scroll">
+    <h2>The three axes</h2>
+    <p class="sg-hint">theme (auto / light / dark), accent (the vivid colour) and flavor (the hue of the neutral surfaces) — each a navbar control and a JS call, stored per app slug (<code>data-teals-slug</code>). The controls work on their own too:</p>
+    <div class="sg-demo">
+        <teals-theme-toggle></teals-theme-toggle>
+        <teals-accent-picker></teals-accent-picker>
+        <teals-flavor-picker></teals-flavor-picker>
+        <span class="tl-muted" id="sg-theme-state"></span>
+    </div>
+    <p class="sg-hint">The same from script: teals.applyTheme(name) over teals.THEMES, teals.applyAccent(hex) over teals.ACCENTS, teals.applyFlavor(name) over teals.FLAVORS, teals.clearFlavor(); teals.currentTheme() / resolvedTheme() read it back.</p>
+    <div class="sg-demo" id="sg-themes"></div>
+    <div class="sg-demo" id="sg-accents"></div>
+    <div class="sg-demo" id="sg-flavors"></div>
+
+    <h2>Surface ladder</h2>
+    <p class="sg-hint">One ordered scale, dim to lit; every surface picks a rung, so neighbours stay tellable apart without heavy borders. --bg-hover is pointer feedback only.</p>
+    <div class="tl-card sg-narrow">
+        <div class="tl-card-header">--bg-header <span class="tl-muted">the header bar of a raised thing</span></div>
+        <div class="tl-card-body">
+            --bg-raised <span class="tl-muted">the card, lifted off the page</span>
+            <div style="margin-top: 10px; padding: 10px; border-radius: var(--radius); background: var(--bg-dim)">--bg-dim <span class="tl-muted">a well: inputs, tables, logs</span></div>
+        </div>
+        <div class="tl-card-footer"><span class="tl-muted">--bg-header again — footers match headers</span></div>
+    </div>
+    <p class="tl-hint">The page behind it is --bg, the navbar --tl-navbar-bg.</p>
+
+    <h2>Tokens</h2>
+    <p class="sg-hint">The palette every component draws from. Light mode darkens --accent to 4.5:1 for text and --accent-mark only to 3:1 for graphics; the neutrals follow the flavor.</p>
+    <div class="sg-swatches">
+        
+        <div class="sg-swatch"><div style="background: var(--bg-dim)"></div><p>--bg-dim</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--bg)"></div><p>--bg</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--bg-raised)"></div><p>--bg-raised</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--bg-header)"></div><p>--bg-header</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--bg-hover)"></div><p>--bg-hover</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--tl-navbar-bg)"></div><p>--tl-navbar-bg</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--border)"></div><p>--border</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--border-muted)"></div><p>--border-muted</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--border-strong)"></div><p>--border-strong</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--text)"></div><p>--text</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--text-muted)"></div><p>--text-muted</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--text-faint)"></div><p>--text-faint</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--accent)"></div><p>--accent</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--accent-mark)"></div><p>--accent-mark</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--accent-soft)"></div><p>--accent-soft</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--ok)"></div><p>--ok</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--ok-soft)"></div><p>--ok-soft</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--warn)"></div><p>--warn</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--warn-soft)"></div><p>--warn-soft</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--danger)"></div><p>--danger</p></div>
+        
+        <div class="sg-swatch"><div style="background: var(--danger-soft)"></div><p>--danger-soft</p></div>
+        
+    </div>
+</section>
+
+<section data-tab-panel="login" class="tl-tab-panel scroll">
+    <h2>Login card</h2>
+    <p class="sg-hint">&lt;teals-login-card brand action error subtitle&gt; — light DOM so password managers work; logo, title and glow as on the navbar. The FastAPI adapter serves it as its /login page.</p>
+    <div style="display: flex; justify-content: center; padding: 20px 0">
+        <teals-login-card brand="Teals" glow="logo title" action="#" error="Invalid username or password."><svg slot="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor">
+  <path d="M169.6,352.9C176.1,357.5 182.4,362.2 189.1,366.4C198.9,372.6 209.5,377.2 220.7,380.5C232.4,384 244.3,385.8 256.6,385.5C270.9,385.2 284.6,382.1 297.7,376.5C306,373 313.7,368.6 320.9,363.3C331.6,355.5 340.4,345.9 347.2,334.5C353.5,323.8 357.4,312.4 358.7,300.1C360,288.5 359.1,277 355.7,265.8C352.4,255.3 347.2,245.7 340.3,237.1C337.6,233.8 334.7,230.6 331.8,227.5C329.1,224.6 326.2,221.8 323.4,219C321.9,217.5 322,216.7 323.9,215.8C335.9,209.6 347.9,203.3 360,197.4C367.9,193.5 376,190.1 384,186.4C390.3,183.6 396,184.6 401.2,189C406.1,193.1 410.9,197.3 415.7,201.6C418.6,204.2 421.5,206.8 424.1,209.6C431.6,217.6 438.4,226.2 444,235.7C451.3,248.2 455.8,261.7 458,275.9C460.2,290 460.1,304.1 457.5,318.1C455.3,329.9 451.7,341.1 446.6,351.9C442.3,361 436.7,369.3 430.3,377.1C424.9,383.7 418.7,389.5 412.1,395C403.2,402.4 393.5,408.7 383.4,414.5C369.5,422.4 355,428.7 339.9,434.1C327.6,438.5 314.9,441.9 302,444.5C288.3,447.1 274.5,448.8 260.5,449.2C246.9,449.6 233.4,448.7 219.9,446.9C202.9,444.7 186.4,440.7 170.3,434.9C160.2,431.4 150.4,427.1 141,422.1C129.5,416.1 118.6,409.2 108.5,401.1C102.6,396.5 97.1,391.5 91.5,386.5C87.8,383.1 84.1,379.6 80.8,375.8C75.4,369.5 70.2,363 65.2,356.4C61.5,351.5 63.1,346.3 68.6,343.6C77.6,339 86.7,334.4 95.8,329.9C106.9,324.3 118,318.9 129.1,313.5C132.5,311.9 133.1,312.1 135.3,314.9C140.5,321.6 145.4,328.5 151,334.9C155.6,340.2 160.9,344.8 166,349.7C167.1,350.8 168.3,351.8 169.6,352.9zM285.4,362.1C275.3,365.8 265.1,367.5 254.5,367.5C239.7,367.6 225.8,364 212.3,358.2C201.9,353.7 192.5,347.7 183.4,341.1C180.4,338.9 177.7,336.3 174.9,333.8C171.8,330.9 168.5,328.2 165.8,325C160.7,319.2 156,313.1 151.2,307.1C149.5,305 149.7,304.7 152,303.6C159.9,299.7 167.8,295.8 175.7,291.9C184,287.8 192.2,283.6 200.4,279.4C209.9,274.4 219.4,269.3 228.9,264.1C240,258.1 251.1,251.9 262.1,245.7C271.5,240.4 280.8,235 290.3,229.8C295.4,226.9 300.9,226.1 306.3,229.2C308.9,230.7 311.3,232.6 313.6,234.5C319.4,239.3 324.2,245 328.2,251.3C337.7,266.1 341.7,282.3 339.5,299.8C338.4,308.4 335.6,316.5 331.1,324.1C327.9,329.6 324.3,334.7 319.9,339.3C313.3,346.5 305.7,352.4 297,356.8C293.3,358.8 289.4,360.3 285.4,362.1zM341.7,186.7C332.1,191.7 322.6,196.6 313.2,201.5C312.5,201.9 311.8,202.4 311.1,202.8C308.2,204 306.8,203.6 304.9,201.7C300,196.9 294.9,192.4 290,187.5C281.3,178.7 274.5,168.6 270.7,156.8C266.5,144 266.3,131.2 270.3,118.3C273.3,108.8 278.1,100.4 284.4,92.8C291.1,84.8 299.1,78.2 308.3,73.1C321.2,65.9 335,62.4 349.8,63C363.8,63.5 376.6,67.8 388.4,75.3C393.6,78.6 398.2,82.5 402.3,87C410.3,95.7 412.1,105.8 409.1,116.9C406.9,125.1 403.4,132.7 398.5,139.5C394.5,145.2 390.3,150.8 385.8,156C380.8,161.6 375.5,166.9 370,172C367.6,174.4 364.4,176 361.3,177.6C354.9,180.7 348.3,183.6 341.7,186.7zM79,319.4C72.3,322.6 65.7,326.1 59,329.1C53.7,331.5 49.1,330.8 45,324.4C40.4,317.3 35.6,310.3 31.7,302.8C24.9,289.6 19.6,275.7 16.7,261.1C16.2,258.4 16,255.5 16.4,252.8C16.9,249.1 20.6,247.5 23.8,249.3C27,251.2 29.9,253.5 33,255.5C39.6,259.8 46.2,264.1 52.9,268.2C55.4,269.8 58.3,270.9 61,272.2C61.9,272.5 62.8,272.7 63.8,272.7C66.1,272.8 67,271.5 65.9,269.5C64.5,267 63,264.6 61.3,262.3C53.2,251.5 45.4,240.5 39.8,228.1C35.7,218.9 32.5,209.6 32.8,199.3C33,194.7 36,191.7 40.7,191.5C45.6,191.4 50.3,193 54.8,194.7C64.9,198.3 74.3,203.3 83,209.5C88.5,213.4 93.6,217.8 97.3,223.5C99.7,227 100.5,231.1 101.5,235.2C104.8,248.3 108.6,261.3 113.7,273.8C116.7,281.1 120.2,288.2 123.6,295.2C124.3,296.8 124,297.5 122.6,298.2C108.9,304.8 95.2,311.6 81.5,318.3C80.8,318.6 80,319 79,319.4zM470.5,137.4C475.7,137.7 480.7,138.1 485.7,138.5C489,138.8 492,139.7 493.9,142.8C496,146.2 494.6,149.3 492.8,152C489.1,157.5 484,161.3 478.3,164.5C468,170.3 456.9,172.8 445.3,173.9C432.5,175.1 419.8,174.4 407.1,173.1C404.8,172.9 402.5,172.5 400.4,171.8C398,170.9 397.7,168.7 399.5,166.9C404.7,161.3 409.5,155.4 413.6,148.9C418.5,141.3 422.4,133.2 424.7,124.3C424.9,123.5 425.2,122.7 425.5,121.8C426.4,119.3 428.3,118.5 430.8,120C432.8,121.2 434.7,122.8 436.6,124.3C445.2,130.9 454.9,134.7 465.5,136.6C467.1,136.9 468.8,137.1 470.5,137.4zM122.8,250C122,247 121.1,244.1 120.6,241.2C119.5,235.7 123.2,232.1 128.5,233.7C133.4,235.2 138.1,237.2 142.8,239.3C155.1,244.8 167.3,250.4 179.5,256C182.3,257.4 185.1,258.8 187.9,260.3C190.8,261.8 191.3,264.2 188.7,266.2C186.3,268 183.6,269.3 180.9,270.7C173,274.7 165,278.6 157.1,282.4C152.6,284.6 148,286.8 143.5,288.8C141.3,289.8 140,289.5 138.9,287.4C136.3,282.7 133.7,278.1 131.7,273.2C128.5,265.6 125.8,257.8 122.8,250z"/>
+</svg></teals-login-card>
+    </div>
+</section>
+
+            </main>
+            <teals-footer brand="teals"
+                          version="1.0.0"
+                          author="bitdruid"
+                          github="https://github.com/creepytree/teals"></teals-footer>
+
+    <script>
+        document.getElementById("sg-indeterminate").indeterminate = true;
+
+        function sgForm() {
+            teals.form("Pin this model:", {
+                title: "Pin model",
+                fields: [
+                    { name: "name", label: "Name", required: true, value: "gemma-3-12b" },
+                    { name: "num_ctx", label: "Context length", type: "number", min: 1, hint: "Blank resolves null." },
+                    { name: "kind", label: "Model type", type: "select", value: "", options: [{ value: "", label: "Auto-detect" }, { value: "chat", label: "Chat" }, { value: "embed", label: "Embedding" }] },
+                    { name: "notes", label: "Notes", type: "textarea", autosize: true, placeholder: "optional" },
+                    { name: "env", label: "Environment", type: "pairs", value: [["OLLAMA_KEEP_ALIVE", "5m"]], keyLabel: "Variable", valueLabel: "Value", mono: true },
+                    { name: "path", label: "Stored at", type: "static", value: "/var/lib/models/gemma-3-12b", mono: true },
+                    { name: "preload", label: "Preload on boot", type: "checkbox", value: true },
+                ],
+                confirmLabel: "Pin",
+            }).then((v) => teals.toast("form → " + (v === null ? "(cancelled)" : JSON.stringify(v)), v === null ? "info" : "ok", 6000));
+        }
+
+        function sgValidated() {
+            teals.form("", {
+                title: "Name this preset",
+                fields: [
+                    { name: "name", label: "Preset name", required: true, hint: "Lowercase letters, digits and dashes.", validate: (v) => (/^[a-z0-9-]+$/.test(v) ? null : "Lowercase letters, digits and dashes only.") },
+                    { name: "port", label: "Port", type: "number", min: 1, max: 65535 },
+                ],
+            }).then((v) => teals.toast("form → " + (v === null ? "(cancelled)" : JSON.stringify(v)), v === null ? "info" : "ok"));
+        }
+
+        function sgModal() {
+            const body = document.createElement("div");
+            body.innerHTML = '<p class="tl-dialog-text">Quants for this repo:</p><div class="tl-row"><span class="tl-badge">Q4_K_M</span><span class="tl-badge">Q5_K_M</span><span class="tl-badge accent">Q8_0</span></div>';
+            teals.modal({ title: "Repo quants", content: body, actions: [{ label: "Close" }] });
+        }
+
+        let sgPin = null;
+        function sgAnchor() {
+            const panel = document.getElementById("sg-anchor-panel");
+            if (sgPin) {
+                sgPin.release();
+                panel.hidePopover();
+                sgPin = null;
+                return;
+            }
+            panel.showPopover();
+            sgPin = teals.anchor(panel, document.getElementById("sg-anchor-target"), { placement: "bottom-start", matchWidth: true });
+        }
+
+        function sgShell(name) {
+            document.body.classList.remove("tl-shell-wide", "tl-shell-compact");
+            if (name) document.body.classList.add(name);
+        }
+
+        function sgGlow(value) {
+            const navbar = document.querySelector("teals-navbar");
+            if (value) navbar.setAttribute("glow", value);
+            else navbar.removeAttribute("glow");
+        }
+
+        function sgReplay(id, cls) {
+            const el = document.getElementById(id);
+            el.classList.remove(cls);
+            void el.offsetWidth;
+            el.classList.add(cls);
+        }
+    </script>
+    <script type="module">
+        /* The preview is itself a teals consumer. The framework ships no icons, so the page
+           registers the ones it shows — what a real app does with the Lucide (or any) SVGs it uses. */
+        const lucide = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+        teals.registerIcons({
+            pencil: lucide('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>'),
+            upload: lucide('<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>'),
+            pin: lucide('<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>'),
+            "rotate-cw": lucide('<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>'),
+            x: lucide('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+            "trash-2": lucide('<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+            house: lucide('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+            search: lucide('<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>'),
+            bell: lucide('<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'),
+            settings: lucide('<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>'),
+            "cloud-download": lucide('<path d="M12 13v8l-4-4"/><path d="m12 21 4-4"/><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/>'),
+            "triangle-alert": lucide('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+            "circle-check": lucide('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+            heart: lucide('<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>'),
+            rocket: lucide('<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>'),
+            check: lucide('<path d="M20 6 9 17l-5-5"/>'),
+            file: lucide('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'),
+            folder: lucide('<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/>'),
+            pointer: lucide('<path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>'),
+            form: lucide('<path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1"/><path d="M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5"/><path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1"/><path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7"/><path d="M9 7v10"/>'),
+            window: lucide('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>'),
+            table: lucide('<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>'),
+            terminal: lucide('<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>'),
+            type: lucide('<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>'),
+            grid: lucide('<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>'),
+            compass: lucide('<polygon points="3 11 22 2 13 21 11 13 3 11"/>'),
+            palette: lucide('<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>'),
+            "log-in": lucide('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>'),
+        });
+
+        /* theming panel: one control per value the JS API knows */
+        const state = document.getElementById("sg-theme-state");
+        const showState = () => (state.textContent = `currentTheme() = ${teals.currentTheme()} · resolvedTheme() = ${teals.resolvedTheme()}`);
+        showState();
+        window.addEventListener("theme-change", showState);
+        const button = (label, onclick) => {
+            const b = document.createElement("teals-button");
+            b.textContent = label;
+            b.addEventListener("click", onclick);
+            return b;
+        };
+        const themes = document.getElementById("sg-themes");
+        themes.append(...teals.THEMES.map((t) => button(`applyTheme("${t}")`, () => { teals.applyTheme(t); showState(); })));
+        const accents = document.getElementById("sg-accents");
+        accents.append(...teals.ACCENTS.map((hex) => {
+            const dot = document.createElement("button");
+            dot.className = "sg-dot";
+            dot.style.background = hex;
+            dot.title = `applyAccent("${hex}")`;
+            dot.addEventListener("click", () => teals.applyAccent(hex));
+            return dot;
+        }));
+        const flavors = document.getElementById("sg-flavors");
+        flavors.append(...teals.FLAVORS.map((f) => button(f, () => teals.applyFlavor(f))), button("clearFlavor()", () => teals.clearFlavor()));
+    </script>
+
+    </body>
+</html>

@@ -1,0 +1,1292 @@
+{
+    "_note": "Curated companion to gen-contracts.mjs. Holds only the facts that are NOT statically derivable from web/src: event detail TYPES, gotchas, a11y notes, canonical examples, `since` versions, and token roles. Mechanical facts (attributes, event names, methods, slots, consumed CSS vars, API signatures) are extracted from source and must not be duplicated here.",
+    "components": {
+        "teals-popover": {
+            "summary": "Anchored panel primitive: hangs arbitrary content off a trigger in the top layer, with light-dismiss and same-trigger toggle.",
+            "slots": {
+                "trigger": "The anchor element; clicking it toggles the panel.",
+                "default": "The panel content (any markup)."
+            },
+            "events": {
+                "popover-toggle": {
+                    "open": "boolean"
+                }
+            },
+            "css_vars": {
+                "--tl-accent": "panel border color (override for a quiet-at-rest / accent-when-open trigger)",
+                "--bg-raised": "panel background",
+                "--radius": "panel corner radius",
+                "--shadow": "panel elevation shadow"
+            },
+            "a11y": "Panel is role=dialog; light-dismiss on outside-click and Esc (scroll never dismisses); same-trigger click toggles.",
+            "example": "<teals-popover placement=\"bottom-end\">\n  <teals-button slot=\"trigger\" variant=\"outline\">Quants ▾</teals-button>\n  <div>…panel content…</div>\n</teals-popover>",
+            "gotchas": [
+                "placement splits on '-': base edge (top|bottom|left|right) + align (start|end). bottom-start aligns the panel's LEFT edge to the trigger; bottom-end aligns its RIGHT edge. Bare 'left'/'right' default to -start.",
+                "Panel is position:fixed in the top layer (native popover), so it escapes overflow/scroll clipping.",
+                "Tracks the trigger on scroll and resize (capture-phase scroll listener catches inner scroll containers too); it repositions rather than dismissing.",
+                "It aligns to the border-box of whatever you put in slot=trigger. A teals-button's inner <button> sizes to its content and won't fill a forced-wider host width, so give the trigger its natural size or the alignment will look offset.",
+                "Flips to the opposite side when short on viewport space, then clamps into the viewport.",
+                "Placement is teals.anchor(); use that directly to build an overlay control of your own that must escape a clipping ancestor.",
+                "A .tl-menu as the panel content makes it a menu: Arrow/Home/End move focus between the .tl-menu-item rows, opening from the keyboard (Enter/Space on the trigger) or show(true) focuses the first, Escape returns focus to the trigger, and clicking a button or link item closes it — a label row (switch) or an item with data-keep-open leaves it open."
+            ],
+            "tags": [
+                "overlay",
+                "top-layer",
+                "interactive",
+                "stateful",
+                "slotted"
+            ]
+        },
+        "teals-tooltip": {
+            "summary": "Themed hover/focus bubble that wraps the element it describes; works over disabled controls where native title is unreliable.",
+            "slots": {
+                "default": "The element being described (the hover/focus target)."
+            },
+            "css_vars": {
+                "--bg-raised": "bubble background",
+                "--border": "bubble border",
+                "--radius": "bubble corner radius",
+                "--shadow": "bubble shadow",
+                "--text": "bubble text color"
+            },
+            "a11y": "Bubble is role=tooltip; shows on hover and focus-within, Esc hides it.",
+            "example": "<teals-tooltip text=\"Locked while a model is pinned\">\n  <teals-textarea disabled></teals-textarea>\n</teals-tooltip>",
+            "gotchas": [
+                "Empty or cleared `text` hides the bubble entirely — drive a conditional tooltip by setting/clearing `text` (or set `disabled`).",
+                "Bubble renders in the top layer, so scroll/overflow ancestors never clip it; it flips to stay on-screen.",
+                "Because the wrapper owns the hover, it fires over a disabled child control (unlike native title).",
+                "The top layer is the top layer of the tooltip's own document: inside a tiny iframe (a 40px extension toolbar) the bubble has nowhere to go and covers its neighbours. There, rely on the native title the control's `label` already sets — the browser draws that outside the frame."
+            ],
+            "tags": [
+                "overlay",
+                "top-layer",
+                "feedback",
+                "a11y",
+                "slotted"
+            ]
+        },
+        "teals-button": {
+            "attribute_notes": {
+                "variant": "outline = --tl-select-bg background + --tl-accent border.",
+                "loading": "shows a spinner and makes the control inert (clicks and submits are dropped); combine with your own request handling."
+            },
+            "events": {
+                "toggle-change": {
+                    "active": "boolean"
+                }
+            },
+            "slots": {
+                "default": "Button label / content."
+            },
+            "css_vars": {
+                "--tl-accent": "primary fill, active/hover border, soft text",
+                "--tl-accent-soft": "soft variant wash",
+                "--tl-select-bg": "outline variant background",
+                "--danger": "danger / soft-danger color",
+                "--danger-soft": "soft-danger wash",
+                "--border": "default border",
+                "--bg-raised": "default background",
+                "--bg-hover": "hover fill",
+                "--focus-ring": "keyboard focus halo"
+            },
+            "a11y": "aria-pressed reflects `active` when `toggle` is set; type=submit forwards to the closest light-DOM form.",
+            "example": "<teals-button variant=\"primary\" type=\"submit\">Save</teals-button>\n<teals-button variant=\"outline\">Quants ▾</teals-button>",
+            "gotchas": [
+                "variant=outline is the dropdown-trigger look: --tl-select-bg background with a --tl-accent border at rest.",
+                "Recolor any variant with a tl-ok / tl-warn / tl-danger class, which repoint --tl-accent / --tl-accent-soft.",
+                "The inner <button> sizes to its content; a forced width on the host does not stretch it.",
+                "loading does not disable the underlying button element — it suppresses the click in JS — so a form still sees the control, it just cannot be re-submitted."
+            ],
+            "tags": [
+                "forms",
+                "interactive",
+                "status",
+                "form-participating"
+            ],
+            "summary": "Text button. variant covers primary, danger, outline, soft and soft-danger; toggle, loading and type=submit combine with any of them."
+        },
+        "teals-icon-button": {
+            "events": {
+                "toggle-change": {
+                    "active": "boolean"
+                }
+            },
+            "slots": {
+                "default": "Inline <svg> to render when `icon` is not set."
+            },
+            "css_vars": {
+                "--tl-accent": "active/hover accent",
+                "--tl-accent-soft": "soft variant wash",
+                "--danger": "soft-danger color",
+                "--danger-soft": "soft-danger wash",
+                "--tl-icon-btn-color": "resting icon color override",
+                "--tl-icon-btn-border": "border override",
+                "--tl-icon-btn-hover-bg": "hover background override",
+                "--tl-icon-btn-hover-color": "hover icon color override",
+                "--focus-ring": "keyboard focus halo"
+            },
+            "a11y": "Set `label` for the aria-label; renders as an <a> when `href` is set.",
+            "example": "<teals-icon-button icon=\"pencil\" label=\"Edit\" toggle></teals-icon-button>\n<teals-icon-button variant=\"soft\" class=\"tl-warn\" icon=\"upload\" label=\"Unload\"></teals-icon-button>",
+            "gotchas": [
+                "Prefer `icon=\"name\"` (a registered icon) over slotting an <svg>; the icon must be registered first via teals.registerIcons.",
+                "soft / soft-danger mirror teals-button: colored wash at rest, border on hover; pair soft with a tl-* class to retint.",
+                "loading does not disable the underlying button element — it suppresses the click in JS — so a form still sees the control, it just cannot be re-submitted.",
+                "The tone classes work here: `.tl-ok` / `.tl-warn` / `.tl-danger` set --tl-accent / --tl-accent-soft, and every accent this component paints reads that pair first. They inherit, so the class on a wrapper tones what is inside it too."
+            ],
+            "attribute_notes": {
+                "loading": "shows a spinner and makes the control inert (clicks and submits are dropped); combine with your own request handling."
+            },
+            "tags": [
+                "forms",
+                "interactive",
+                "status"
+            ],
+            "summary": "Icon-only button. circle, small, toggle, soft, href and loading combine freely; set icon to a registered name or slot an inline <svg>."
+        },
+        "teals-select": {
+            "events": {
+                "change": {
+                    "value": "string",
+                    "values": "string[]"
+                }
+            },
+            "slots": {
+                "default": "Light-DOM <option> children (read and watched; JS-populated selects work)."
+            },
+            "css_vars": {
+                "--tl-select-bg": "trigger + menu background (defaults to --bg)",
+                "--tl-accent": "focus/open border and selected item",
+                "--tl-accent-soft": "selected item wash",
+                "--radius": "corner radius",
+                "--shadow": "menu shadow",
+                "--tl-select-pad": "trigger padding (default 6px 10px; tl-shell-compact and [compact] tighten it)",
+                "--tl-select-chev": "chevron size (default 14px)"
+            },
+            "a11y": "Trigger is aria-haspopup=listbox with aria-expanded (a button, or a role=combobox div with `multiple`); menu is role=listbox (aria-multiselectable with `multiple`), items role=option with aria-selected. Each pill is focusable and carries an aria-label with its position and the reorder keys; its × has an aria-label naming the value it removes.",
+            "example": "<teals-select name=\"model\" placeholder=\"Choose model\">\n  <option value=\"a\">Model A</option>\n  <option value=\"b\">Model B</option>\n</teals-select>\n\n<!-- an ordered list of values, at least one, from a long list -->\n<teals-select name=\"langs\" multiple min=\"1\" filter value=\"en,de\" placeholder=\"Languages\">\n  <option value=\"en\">English</option>\n  <option value=\"de\">German</option>\n</teals-select>",
+            "gotchas": [
+                "Set `name` to get a hidden light-DOM input so classic form POSTs carry the value.",
+                "Options are declared as <option> children, never rendered directly; they are watched via MutationObserver.",
+                "<teals-select> is not a labelable element, so a wrapping <label> associates with nothing (label.control is null). Use a <div class=\"tl-field\"> with a <span class=\"tl-label\">, and set label=\"…\" on the select — it becomes the trigger's aria-label.",
+                "The menu renders in the top layer (native popover, placed by teals.anchor()), so an overflow:auto or overflow:hidden ancestor — a scrolling table, a .tl-dialog, a .tl-card — cannot clip it. It is display:none when closed, so it never inflates the scroll height of its container. Scrolling repositions the menu rather than closing it.",
+                "Narrow hosts: the select shrinks with its container and ellipsizes the label (130px is a floor only when there is room); the menu is capped at the viewport width and ellipsizes long options, with the full text in each row's title.",
+                "Keyboard: ArrowDown opens the closed select; while open, arrows move the highlight, Enter picks it, Esc / Tab close.",
+                "`multiple` keeps its state as a comma-separated `value`, so a picked value must not contain a comma (one is replaced with a space when committed). With `name` set, one hidden input per pick is written into light DOM, all under that name — the classic multi-valued field encoding.",
+                "`multiple` renders the trigger as a role=combobox div (not a button), because the pills' × buttons cannot nest inside one; Enter or Space opens it from the keyboard.",
+                "`multiple` is ordered: a new pick is appended, and the order is the consumer's to use — a `change` after a reorder carries the same values in a new order. A pill takes focus (Alt+ArrowLeft/Right moves it, Delete/Backspace removes it, both stopping at `min`) and is draggable onto another pill's place; the order settles during the drag and one `change` fires at its end. Sort `values` yourself if the app wants a canonical order instead."
+            ],
+            "attribute_notes": {
+                "value": "Also a live property: read `.value` for the current selection, assign it to select programmatically (no `change` fires for a programmatic set). A value matching no option shows the placeholder — unless `free` is set, which shows the raw value. With `multiple` it is the comma-separated list of picks (so value=\"a,b\" is initial state); `.values` is the array view of the same state, readable and assignable.",
+                "filter": "Adds a filter box on top of the menu: case-insensitive match on label and value, prefix matches first, at most 100 rows rendered (a note counts the rest). Arrow keys move the highlight, Enter picks it.",
+                "free": "With `filter`: Enter commits the typed text even when it matches no option (an exact match is still picked as that option).",
+                "multiple": "Collects several values — an ordered list, not a set: `value` / `values` keep the picks in pick order, and a pill can be moved (dragged, or Alt+ArrowLeft/Right while it has focus) so an order can be built without re-picking. The picks show as removable pills in the trigger, the menu offers only what is not picked yet and stays open after a pick. `change` carries both `value` (comma-joined) and `values` (the array), including after a reorder. Pair it with `filter` for a long list.",
+                "min": "With `multiple`: the number of picks that cannot be removed (the pills' × disappears at the floor). Default 0.",
+                "compact": "Tight trigger (less padding, smaller chevron) for a crowded bar — the label gets the width back. It reflects, and sets --tl-select-pad / --tl-select-chev on the host; <body class=\"tl-shell-compact\"> sets the same two tokens for every select on the page."
+            },
+            "parts": {
+                "trigger": "the closed control (button)",
+                "menu": "the top-layer panel",
+                "filter": "the filter input (only with `filter`)",
+                "item": "one option row",
+                "pill": "one picked value, in pick order (only with `multiple`); focusable and draggable",
+                "pill-remove": "a pill's × button"
+            },
+            "tags": [
+                "forms",
+                "form-participating",
+                "overlay",
+                "top-layer",
+                "interactive",
+                "stateful",
+                "keyboard",
+                "density"
+            ],
+            "summary": "Framework-styled dropdown over light-DOM <option> children, opening in the top layer. filter, free, compact and multiple extend it; multiple makes it an ordered list-of-picks control."
+        },
+        "teals-tabs": {
+            "events": {
+                "tab-change": {
+                    "panel": "string"
+                }
+            },
+            "a11y": "Document-level tab strip; you own the .tl-tab-panel[data-tab-panel] sections and toggle .active.",
+            "gotchas": [
+                "The strip scrolls horizontally inside itself when the tabs do not fit, so it never widens the page on a narrow viewport — in the navbar or placed in content alike."
+            ],
+            "example": "<teals-tabs active=\"home\">\n  <teals-tab panel=\"home\">Home</teals-tab>\n  <teals-tab panel=\"logs\">Logs</teals-tab>\n</teals-tabs>\n<section class=\"tl-tab-panel active\" data-tab-panel=\"home\">…</section>",
+            "tags": [
+                "navigation",
+                "layout",
+                "stateful"
+            ],
+            "summary": "The document-level tab strip. It only drives visibility — the panels are the app's own .tl-tab-panel sections."
+        },
+        "teals-subtabs": {
+            "events": {
+                "subtab-change": {
+                    "panel": "string"
+                },
+                "tab-change": {
+                    "panel": "string"
+                }
+            },
+            "slots": {
+                "tab": "The <teals-tab> pill buttons.",
+                "default": "The [data-subtab-panel] panels."
+            },
+            "example": "<teals-subtabs active=\"models\" heading=\"Models\" boxed>\n  <teals-tab slot=\"tab\" panel=\"models\">Models</teals-tab>\n  <div data-subtab-panel=\"models\">…</div>\n</teals-subtabs>",
+            "gotchas": [
+                "Scoped to itself (unlike teals-tabs), so it nests inside a page tab.",
+                "Emits its own subtab-change plus a bubbling tab-change so visibility-aware children (teals-log-view) pause/resume."
+            ],
+            "tags": [
+                "navigation",
+                "layout",
+                "stateful",
+                "slotted"
+            ],
+            "summary": "A self-contained sub-tab widget scoped to itself, so it nests inside a page tab; boxed merges its header and body into one card."
+        },
+        "teals-search": {
+            "events": {
+                "search": {
+                    "value": "string"
+                }
+            },
+            "example": "<teals-search placeholder=\"Filter notes\" debounce=\"150\"></teals-search>",
+            "gotchas": [
+                "Light-DOM input; fires `search` with the current value while typing, debounced by `debounce` ms."
+            ],
+            "tags": [
+                "forms",
+                "interactive",
+                "async"
+            ],
+            "summary": "Debounced search input; fires search while the user types, for live filtering."
+        },
+        "teals-log-view": {
+            "a11y": "Self-polling log table; polls only while visible.",
+            "example": "<teals-log-view src=\"/api/log\" poll=\"5\" boxed heading=\"Application Log\"></teals-log-view>",
+            "gotchas": [
+                "src returns JSON: a bare array or {entries:[...]} of {time,level,source,message} or {raw}.",
+                "poll is in seconds (0 = off); boxed paints a raised header over a base-shade body (--tl-panel-header-bg / --tl-panel-body-bg).",
+                "A tone class (.tl-warn / .tl-danger) on the log view repaints the INFO level too, since INFO is the accent color — toned warn, INFO and WARNING read alike. Tone the panel only when that is acceptable."
+            ],
+            "tags": [
+                "data",
+                "async",
+                "feedback"
+            ],
+            "summary": "Self-polling log table: fetches entries from src, filters by level, follows the tail, and polls only while it is visible."
+        },
+        "teals-chat-message": {
+            "slots": {
+                "default": "Message content.",
+                "actions": "Row of icon-buttons (hidden when empty)."
+            },
+            "example": "<teals-chat-message sender=\"assistant\" label=\"llama3\">\n  Hi there\n  <teals-icon-button slot=\"actions\" circle small icon=\"copy\" label=\"Copy\"></teals-icon-button>\n</teals-chat-message>\n<teals-chat-message sender=\"assistant\" streaming></teals-chat-message>",
+            "gotchas": [
+                "User bubbles (sender=user) auto-tint slotted icon-buttons to the accent.",
+                "The actions row is sized for `small circle` icon-buttons; larger buttons overflow it.",
+                "Clear `streaming` when the turn is done — that is what reveals the actions.",
+                "The tone classes work here: `.tl-ok` / `.tl-warn` / `.tl-danger` set --tl-accent / --tl-accent-soft, and every accent this component paints reads that pair first. They inherit, so the class on a wrapper tones what is inside it too."
+            ],
+            "attribute_notes": {
+                "streaming": "The reply is still arriving: shows <teals-dots> (look=classic while the bubble has no text yet, an inline smooth pulse once text has come in) and hides the actions slot until cleared."
+            },
+            "tags": [
+                "data",
+                "text",
+                "feedback",
+                "slotted"
+            ],
+            "summary": "One chat bubble, sender=\"user\" or \"assistant\", with an actions row and a streaming state that shows teals-dots until the reply arrives."
+        },
+        "teals-textarea": {
+            "example": "<teals-textarea name=\"prompt\" rows=\"4\" autosize placeholder=\"System prompt…\"></teals-textarea>",
+            "gotchas": [
+                "Light DOM, so it posts in normal forms and autofills. maxlength -1 = no limit; autosize grows to content.",
+                "`label` sets the inner textarea's aria-label — use it when no <label> wraps the element (e.g. inside a <div class=\"tl-field\">)."
+            ],
+            "tags": [
+                "forms",
+                "form-participating",
+                "interactive"
+            ],
+            "summary": "Textarea whose default height is set in line counts; autosize grows it to its content."
+        },
+        "teals-icon": {
+            "css_vars": {},
+            "example": "<teals-icon name=\"rocket\" size=\"34px\"></teals-icon>",
+            "gotchas": [
+                "The framework ships NO icons; register them once with teals.registerIcons({name: svg}). Unknown names render nothing.",
+                "Inherits currentColor and sizes in em; set `size` for a one-off."
+            ],
+            "tags": [
+                "text",
+                "brand"
+            ],
+            "summary": "Renders an icon the app registered with teals.registerIcons(); the framework ships none of its own."
+        },
+        "teals-progress": {
+            "example": "<teals-progress value=\"40\" max=\"100\"></teals-progress>",
+            "gotchas": [
+                "indeterminate (boolean) animates an accent bar with no value.",
+                "The fill honours the tone classes — <teals-progress class=\"tl-warn\"> / \"tl-danger\" is how a meter shows a threshold state. It paints var(--tl-accent, var(--accent)), so setting --tl-accent on any ancestor retints it as well."
+            ],
+            "tags": [
+                "feedback",
+                "status",
+                "data"
+            ],
+            "summary": "Thin progress bar with a value/max or an indeterminate state; a tl-warn / tl-danger class turns the fill into a threshold state."
+        },
+        "teals-navbar": {
+            "slots": {
+                "default": "Tabs.",
+                "logo": "The app's own mark — an inline <svg> drawn in currentColor (it takes --accent-mark, tints a favicon marked data-tl-tint and the .tl-empty watermark) or an <img>. Sized 28px. The framework ships none.",
+                "title": "Replaces the `brand` text, e.g. with a link home.",
+                "actions": "Right-side buttons."
+            },
+            "gotchas": [
+                "Usually rendered by base.jinja2 from the Teals object; brand + logout-href attributes, the logo from the template's `logo` block.",
+                "The framework ships no logo: without a `logo` slot there is no mark, no tinted favicon and no .tl-empty watermark.",
+                "Draw an svg logo with fill=\"currentColor\" so it takes the accent; hard-coded fills stay as they are. The glow is a drop-shadow, so it follows the shape of either kind.",
+                "The tone classes work here: `.tl-ok` / `.tl-warn` / `.tl-danger` set --tl-accent / --tl-accent-soft, and every accent this component paints reads that pair first. They inherit, so the class on a wrapper tones what is inside it too."
+            ],
+            "tags": [
+                "chrome",
+                "navigation",
+                "brand",
+                "layout"
+            ],
+            "summary": "The page's top bar: the app's logo and title, the tab strip, and an actions region that also carries the theme, flavor and accent controls.",
+            "attribute_notes": {
+                "glow": "Space-separated: `logo`, `title` or `logo title` lights those parts in the accent (--tl-glow-logo / --tl-glow-title). Empty: no glow.",
+                "brand": "The title text; also the fallback when nothing is in the title slot."
+            },
+            "css_vars": {
+                "--tl-glow-logo": "filter on the logo under glow=\"logo\"",
+                "--tl-glow-title": "text-shadow on the title under glow=\"title\""
+            },
+            "example": "<teals-navbar brand=\"Myapp\" glow=\"logo\" logout-href=\"/logout\">\n  <svg slot=\"logo\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg>\n  <teals-tabs>…</teals-tabs>\n</teals-navbar>"
+        },
+        "teals-accent-picker": {
+            "example": "<teals-accent-picker></teals-accent-picker>",
+            "gotchas": [
+                "No attributes; place in the navbar actions slot. Drives teals.applyAccent."
+            ],
+            "tags": [
+                "theming",
+                "brand",
+                "overlay",
+                "interactive",
+                "chrome"
+            ],
+            "summary": "Swatch menu for the app accent — the vivid hue. Belongs in the navbar actions slot; the pick is stored per app slug."
+        },
+        "teals-footer": {
+            "gotchas": [
+                "Rendered by base.jinja2; brand, version, author, github attributes.",
+                "The tone classes work here: `.tl-ok` / `.tl-warn` / `.tl-danger` set --tl-accent / --tl-accent-soft, and every accent this component paints reads that pair first. They inherit, so the class on a wrapper tones what is inside it too."
+            ],
+            "tags": [
+                "chrome",
+                "navigation",
+                "brand"
+            ],
+            "summary": "The page's bottom bar: version line, author and repository link, rendered from the Teals object."
+        },
+        "teals-login-card": {
+            "gotchas": [
+                "Light-DOM, form-participating login form rendered by the framework login page; brand, action, error, subtitle.",
+                "Logo, title and `glow` work as on teals-navbar: children with slot=\"logo\" / slot=\"title\" are moved into the card's brand row (light DOM has no real slots). Sized 34px."
+            ],
+            "tags": [
+                "forms",
+                "form-participating",
+                "chrome"
+            ],
+            "summary": "The sign-in form, form-participating; rendered by the framework's own login page.",
+            "attribute_notes": {
+                "glow": "Space-separated: `logo`, `title` or `logo title`; as on teals-navbar."
+            },
+            "example": "<teals-login-card brand=\"Myapp\" glow=\"logo\" action=\"/login\">\n  <svg slot=\"logo\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg>\n</teals-login-card>"
+        },
+        "teals-tab": {
+            "example": "<teals-tab panel=\"logs\">Logs</teals-tab>",
+            "gotchas": [
+                "A pill inside teals-tabs (panel + reflected active) or slot=tab inside teals-subtabs.",
+                "The tone classes work here: `.tl-ok` / `.tl-warn` / `.tl-danger` set --tl-accent / --tl-accent-soft, and every accent this component paints reads that pair first. They inherit, so the class on a wrapper tones what is inside it too."
+            ],
+            "tags": [
+                "navigation",
+                "interactive"
+            ],
+            "summary": "One tab button, in a teals-tabs strip or a teals-subtabs header."
+        },
+        "teals-table": {
+            "summary": "Sorting and live filtering for a plain light-DOM table (slotted, never rebuilt).",
+            "slots": {
+                "default": "the app's own <table>, normally <table class=\"tl-table\">"
+            },
+            "events": {
+                "table-sort": {
+                    "key": "string — the sorted column's data-key, else its header text",
+                    "direction": "\"asc\" | \"desc\""
+                },
+                "table-filter": {
+                    "value": "string — the current query",
+                    "visible": "number — rows still shown"
+                }
+            },
+            "attribute_notes": {
+                "sort": "column key to sort by: a <th>'s data-key, else its trimmed header text.",
+                "filter": "the active query; set it from the app to filter without the built-in box."
+            },
+            "css_vars": {
+                "--tl-panel-header-bg": "header bar of the boxed table",
+                "--tl-panel-body-bg": "table well behind the rows",
+                "--tl-select-bg": "filter input background",
+                "--focus-ring": "filter input focus halo"
+            },
+            "a11y": "Sorted headers carry aria-sort=ascending|descending; the filter input is labelled from search-placeholder.",
+            "example": "<teals-table sortable searchable heading=\"Models\" boxed>\n  <table class=\"tl-table zebra\">\n    <thead><tr><th>Name</th><th class=\"num\" data-key=\"size\">Size</th><th data-sort=\"none\">Actions</th></tr></thead>\n    <tbody><tr><td>gemma</td><td class=\"num\" data-value=\"8100\">8.1 GB</td><td><teals-button>run</teals-button></td></tr></tbody>\n  </table>\n</teals-table>",
+            "gotchas": [
+                "The table is slotted light DOM: style it with .tl-table and render its rows server-side as usual. The component only reorders <tr> nodes and toggles their hidden flag.",
+                "Sorting compares a cell's data-value when present, else its text; two values that both parse as numbers compare numerically. Use data-value for anything formatted (\"8.1 GB\", a date).",
+                "<th data-sort=\"none\"> opts a column out of sorting (action columns).",
+                "Rows added or replaced later are picked up automatically by a MutationObserver; call refresh() only if you mutate rows in a way that does not touch the DOM.",
+                "Sticky headers and the scroll container come from .tl-table / .tl-table-wrap in teals.css, not from this component.",
+                "A .tl-table is width:100%, so it can never outgrow the scroll container and a narrow viewport squeezes the columns. Add class \"wide\" to the table (or tune --tl-table-min-width) to give it a width floor and get horizontal scrolling; tables with 5+ columns get that floor automatically under 720px.",
+                "The scroll container only engages if the table's ancestors can shrink: give any grid track minmax(0, ...) and any flex/grid item min-width: 0, otherwise the ancestor grows to the table's floor and the page gets the horizontal scrollbar instead. Applies to the automatic 5+-column floor too, which needs no opt-in."
+            ],
+            "tags": [
+                "data",
+                "slotted",
+                "interactive",
+                "stateful"
+            ]
+        },
+        "teals-flavor-picker": {
+            "example": "<teals-flavor-picker></teals-flavor-picker>",
+            "gotchas": [
+                "No attributes; place in the navbar actions slot (the navbar renders one itself, left of the accent picker).",
+                "Flavor is the hue of the *neutral* surfaces, not the accent: it rewrites --flavor-hue / --flavor-on on :root, which moves every surface, line and text token (--bg-dim … --text-faint) together.",
+                "Swatch names are the accent palette's; the extra 'neutral' swatch sets --flavor-on to 0 for a pure grey base."
+            ],
+            "tags": [
+                "theming",
+                "surface",
+                "overlay",
+                "interactive",
+                "chrome"
+            ],
+            "summary": "Swatch menu for the surface flavor — the hue of the *neutral* surfaces. The same nine colors in the same order as the accent picker; the palette's default swatch is the default flavor."
+        },
+        "teals-dots": {
+            "summary": "Three-dot waiting animation — \"something is being produced\" (a streaming reply, a model loading), where .tl-spinner means \"a request is in flight\".",
+            "css_vars": {
+                "--tl-dots-on": "the lit dot (classic) and every dot (smooth); defaults to --accent",
+                "--tl-dots-off": "the resting dots in classic (smooth rests at a lower opacity instead); defaults to --border-strong",
+                "--accent": "default lit colour",
+                "--border-strong": "default resting colour",
+                "--tl-dots-lit": "internal: the resolved lit colour (registered as <color> so the keyframes blend); set --tl-dots-on instead",
+                "--tl-dots-rest": "internal: the resolved resting colour; set --tl-dots-off instead"
+            },
+            "attribute_notes": {
+                "variant": "flash (one light runs left-right-back), fade (dots fade in turn), wave (dots hop in turn), pulse (each dot swells in turn). Empty picks one at random per instance.",
+                "look": "smooth: 6px dots, 28px wide, 1em tall — sits inline next to text and animates transform/opacity only, so it stays smooth while a stream repaints the page. classic: 10px dots, 50px wide, box-shadow animation — the larger, livelier one for an empty bubble."
+            },
+            "a11y": "role=status with aria-label=\"waiting\". prefers-reduced-motion stops the animation and leaves resting dots.",
+            "example": "<teals-dots variant=\"pulse\"></teals-dots>\n<teals-dots look=\"classic\"></teals-dots>",
+            "gotchas": [
+                "look=classic draws wave and pulse 20px above its own box and needs about 25px of room above the baseline — give it a block of its own, not a line of text.",
+                "teals-chat-message's `streaming` already places one; reach for the element directly only outside a bubble.",
+                "The tone classes work here: `.tl-ok` / `.tl-warn` / `.tl-danger` set --tl-accent / --tl-accent-soft, and every accent this component paints reads that pair first. They inherit, so the class on a wrapper tones what is inside it too."
+            ],
+            "tags": [
+                "feedback",
+                "motion",
+                "async"
+            ]
+        },
+        "teals-theme-toggle": {
+            "tags": [
+                "theming",
+                "surface",
+                "interactive",
+                "chrome"
+            ],
+            "summary": "One button cycling the theme preference auto → light → dark. auto follows the OS and is the default; the pick is stored per app slug."
+        },
+        "teals-sidenav": {
+            "summary": "The app drawer: grouped side navigation for an app that outgrows a tab strip. A direct child of <body>, it turns the page into navbar-on-top, drawer-left, content-right; an icon rail on desktop, an off-canvas drawer below 900px.",
+            "tags": [
+                "navigation",
+                "chrome",
+                "layout",
+                "stateful",
+                "keyboard"
+            ],
+            "slots": {
+                "default": "The entries, as light DOM: .tl-nav-group headings, .tl-nav-item links or buttons, and details.tl-nav-sub for one level of sub-entries."
+            },
+            "events": {
+                "tab-change": {
+                    "panel": "string"
+                },
+                "drawer-toggle": {
+                    "open": "boolean"
+                }
+            },
+            "css_vars": {
+                "--tl-sidenav-width": "expanded width (232px)",
+                "--tl-sidenav-rail": "icon-rail width (58px)",
+                "--tl-sidenav-bg": "drawer background (defaults to --bg)",
+                "--tl-scrim": "the wash behind the off-canvas drawer",
+                "--border": "the edge between drawer and content"
+            },
+            "a11y": "Renders a <nav> landmark named by `label`. The current entry carries aria-current=\"page\"; in the rail every entry gets its label as a title. The off-canvas drawer focuses the current entry on open and closes on Escape, the scrim, or picking an entry.",
+            "example": "<teals-navbar brand=\"Myapp\"></teals-navbar>\n<teals-sidenav>\n  <div class=\"tl-nav-group\">Resources</div>\n  <a class=\"tl-nav-item\" href=\"/stacks\"><teals-icon name=\"layers\"></teals-icon><span>Stacks</span><span class=\"tl-badge\">12</span></a>\n  <a class=\"tl-nav-item\" href=\"/images\"><teals-icon name=\"box\"></teals-icon><span>Images</span></a>\n  <details class=\"tl-nav-sub\">\n    <summary class=\"tl-nav-item\"><teals-icon name=\"settings\"></teals-icon><span>Settings</span></summary>\n    <a class=\"tl-nav-item\" href=\"/settings/users\"><span>Users</span></a>\n  </details>\n</teals-sidenav>\n<main>…</main>\n<teals-footer></teals-footer>",
+            "gotchas": [
+                "It must be a direct child of <body>: teals.css switches the body to the grid layout with body:has(> teals-sidenav). Keep other direct body children to navbar, main and footer (dialogs and scripts are fine) or they take grid cells.",
+                "Put each entry's label in a <span>: the rail hides everything but the <teals-icon>, and an unwrapped text node cannot be hidden on its own.",
+                "Links (`a.tl-nav-item[href]`): mark the current one with aria-current=\"page\" server-side; with none marked, the entry whose path is the longest prefix of location.pathname is marked on load — unless the drawer switches panels, where only the active panel is marked and links are plain actions.",
+                "Panels (`button.tl-nav-item[data-panel=\"x\"]`): switches .tl-tab-panel[data-tab-panel=\"x\"] like <teals-tabs> and emits tab-change; `active` selects the initial one. Use either a sidenav in panel mode or a teals-tabs strip on one page, never both — both drive the same panels.",
+                "The brand stays in the navbar; the drawer only navigates, and theme / flavor / accent stay in the navbar too.",
+                "The rail state is stored per app slug (localStorage `<slug>-sidenav`), like the theming axes. Below 900px the drawer is always full width and the rail button is hidden.",
+                "The navbar's menu button appears only below 900px and only while a teals-sidenav is on the page; toggleDrawer() opens it from your own control."
+            ]
+        }
+    },
+    "apis": {
+        "toast": {
+            "summary": "Show a stacked, auto-dismissing notification.",
+            "example": "teals.toast(\"Saved\", \"ok\");\nteals.toast(\"That failed\", \"danger\", 5000);",
+            "tags": [
+                "overlay",
+                "top-layer",
+                "feedback",
+                "status"
+            ]
+        },
+        "confirm": {
+            "summary": "Promise-returning yes/no modal on the .tl-dialog chrome. Resolves false on cancel or dismiss.",
+            "example": "teals.confirm(\"Delete this model?\", { danger: true }).then(ok => { if (ok) … });",
+            "tags": [
+                "overlay",
+                "top-layer",
+                "feedback",
+                "interactive"
+            ]
+        },
+        "prompt": {
+            "summary": "Promise-returning text-input modal. Resolves the string on OK, or null on cancel/dismiss.",
+            "example": "teals.prompt(\"Pin as:\", { value: current }).then(name => { if (name !== null) … });",
+            "tags": [
+                "overlay",
+                "top-layer",
+                "forms",
+                "interactive"
+            ]
+        },
+        "form": {
+            "summary": "Promise-returning multi-field dialog — prompt() for more than one input. Resolves an object keyed by field `name` (number fields resolve numbers, or null when left blank; checkboxes booleans; pairs fields an array of [key, value]; everything else strings; static fields are display-only and absent), or null on cancel/dismiss. `required`, the control's own constraints (min/max/step, type=email/url) and a per-field `validate` returning a message hold the dialog open and tint the field.",
+            "example": "teals.form(\"Start args for this model:\", { title: \"Model\", fields: [\n  { name: \"num_ctx\", label: \"Context length\", type: \"number\", min: 1, hint: \"Tokens.\" },\n  { name: \"kind\", label: \"Model type\", type: \"select\", options: [{ value: \"\", label: \"Auto-detect\" }] },\n  { name: \"notes\", label: \"Notes\", type: \"textarea\", rows: 2, autosize: true },\n  { name: \"derived\", label: \"Also applied\", type: \"static\", mono: true,\n    value: [[\"--mmproj\", \"mmproj.gguf\"]], hint: \"From the files next to the model.\" },\n  { name: \"args\", label: \"Server args\", type: \"pairs\", keyLabel: \"Flag\", valueLabel: \"Value\",\n    value: [[\"--threads\", \"8\"]] },\n], confirmLabel: \"Save\" }).then(values => { if (values) save(values); });",
+            "gotchas": [
+                "Field `type` picks the control: \"select\" renders a <teals-select> (pass `options`), \"textarea\" a <teals-textarea>, \"checkbox\" a checkbox row, \"pairs\" a repeating key/value row list, \"static\" a read-only block, anything else an <input type=…>.",
+                "\"textarea\": `rows` sets the height in lines (default 3) and `autosize: true` grows it with its content, `rows` then being the minimum. The value is a string; Enter inserts a newline rather than submitting.",
+                "\"pairs\": `value` is the initial [key, value][] and the field resolves the same shape, in row order, with fully blank rows dropped (a key with an empty value is kept — a bare flag). `keyLabel` / `valueLabel` head the two columns (default Key / Value), `addLabel` names the add button (default Add); every row has a remove button and the list never drops below one row. Duplicate keys are allowed. `required` means at least one non-blank row; anything stricter belongs in `validate`, which receives the array.",
+                "\"static\": shows a value that applies but is not the user's to edit (defaults, derived settings). `value` is a string, a string[] (one line each) or a [key, value][] (read-only rows on the same column tracks as a \"pairs\" field, so they line up with one); `mono: true` sets it in the monospace face, `placeholder` is shown when the value is empty (else a dash), `hint` works as usual. It is never in the resolved object and ignores `required` / `validate`; `name` only identifies it.",
+                "A field's `hint` is also its error slot: a validation message replaces it and .tl-field.invalid tints both. A field without a hint gets one created on demand.",
+                "A blank `number` field resolves null, not 0 — \"left blank\" stays distinguishable from a typed zero. Mark it `required` if blank is not allowed.",
+                "min/max/step are enforced at submit via the control's constraint validation (the browser's message lands in the hint slot); `validate` runs only after they pass.",
+                "Enter submits from any single-line input; Esc and Cancel resolve null. Use modal() instead when the dialog needs arbitrary content rather than fields.",
+                "An empty `message` renders no body paragraph, so a title-only dialog carries no blank line."
+            ],
+            "tags": [
+                "overlay",
+                "top-layer",
+                "forms",
+                "interactive"
+            ]
+        },
+        "modal": {
+            "summary": "Open a modal with arbitrary content on the .tl-dialog chrome (backdrop / Esc / focus-trap); returns the <dialog>, already open.",
+            "example": "teals.modal({ title: \"Repo quants\", content: node, actions: [{ label: \"Close\" }] });",
+            "tags": [
+                "overlay",
+                "top-layer",
+                "interactive"
+            ]
+        },
+        "registerIcon": {
+            "summary": "Register one icon by name for <teals-icon> / icon=.",
+            "example": "teals.registerIcon(\"pin\", '<svg viewBox=\"0 0 24 24\" …></svg>');",
+            "tags": [
+                "theming",
+                "brand"
+            ]
+        },
+        "registerIcons": {
+            "summary": "Register a map of {name: svgString} for <teals-icon> / icon=.",
+            "example": "teals.registerIcons({ pin: '<svg…>', x: '<svg…>' });",
+            "tags": [
+                "theming",
+                "brand"
+            ]
+        },
+        "applyAccent": {
+            "summary": "Set the app accent color (hex); persisted per app.",
+            "example": "teals.applyAccent(\"#5b8def\");",
+            "tags": [
+                "theming",
+                "brand"
+            ]
+        },
+        "ACCENTS": {
+            "summary": "Array of preset accent hex values (the palette).",
+            "tags": [
+                "theming",
+                "brand"
+            ]
+        },
+        "applyFlavor": {
+            "summary": "Tint the neutral surfaces with a palette hue, by swatch name. \"neutral\" (kept for older apps) returns to the default tint. Unknown names are ignored; this only paints — <teals-flavor-picker> also persists.",
+            "example": "teals.applyFlavor(\"teal\");\nteals.applyFlavor(\"neutral\");",
+            "tags": [
+                "theming",
+                "surface"
+            ]
+        },
+        "clearFlavor": {
+            "summary": "Drop the flavor overrides so the surfaces return to the default tint (--tl-flavor-default-hue) — what picking neutral does, without touching storage.",
+            "example": "teals.clearFlavor();",
+            "tags": [
+                "theming",
+                "surface"
+            ]
+        },
+        "FLAVORS": {
+            "summary": "Array of flavor hue names, in palette order (the accent swatch names). The default is the palette's default swatch, like the accent's.",
+            "tags": [
+                "theming",
+                "surface"
+            ]
+        },
+        "anchor": {
+            "summary": "Place a panel against an anchor element: position:fixed, flips when short of room, clamped and width-capped to the viewport, follows the anchor on scroll/resize; a panel with the `popover` attribute is also lifted into the top layer. The primitive behind teals-popover and teals-select — use it for an overlay control of your own that must escape a .tl-card (overflow: hidden) or a transformed ancestor. Returns { update(), release() }.",
+            "example": "menu.setAttribute(\"popover\", \"manual\");\nconst pin = teals.anchor(menu, input, { placement: \"bottom-start\", matchWidth: true });\n/* after the menu's content changed */ pin.update();\n/* on close */ pin.release();",
+            "tags": [
+                "overlay",
+                "top-layer",
+                "layout"
+            ]
+        },
+        "THEMES": {
+            "tags": [
+                "theming",
+                "surface"
+            ],
+            "summary": "The three theme preferences, in the order <teals-theme-toggle> cycles them."
+        },
+        "applyTheme": {
+            "tags": [
+                "theming",
+                "surface"
+            ],
+            "summary": "Paint the page dark, light, or whichever the OS asks for (\"auto\", the default). Writes the resolved theme to <html data-theme> and re-applies the accent, which is tuned per theme. Only paints — <teals-theme-toggle> also persists."
+        },
+        "currentTheme": {
+            "tags": [
+                "theming",
+                "surface"
+            ],
+            "summary": "The theme preference as picked: \"auto\", \"light\" or \"dark\"."
+        },
+        "resolvedTheme": {
+            "tags": [
+                "theming",
+                "surface"
+            ],
+            "summary": "The theme the page is painted in right now — \"auto\" already resolved to \"light\" or \"dark\"."
+        }
+    },
+    "tokens": {
+        "surfaces": {
+            "--tl-flavor-default-hue": "the surface hue an app opens with — the palette's default swatch (the build checks they match); what clearFlavor() returns to",
+            "--flavor-hue": "the live oklch hue of the neutral surfaces; starts at --tl-flavor-default-hue and is overwritten by a flavor pick",
+            "--flavor-on": "flavor strength 0..1 — scales surface chroma; 0 is a pure grey base",
+            "--bg-dim": "input / table / log wells — the page colour, as on GitHub: the border draws a well",
+            "--bg": "base app background",
+            "--bg-raised": "raised card / panel surface",
+            "--bg-header": "header bar of a raised thing (card, panel, table head); equals the card in dark (the rule under it divides), a pale grey in light",
+            "--bg-hover": "hover-state fill (transient only, never a resting surface)",
+            "--tl-panel-header-bg": "header bar override (.tl-card, teals-log-view, teals-subtabs, teals-table)",
+            "--tl-panel-body-bg": "panel body override",
+            "--tl-select-bg": "select trigger + outline-button background (defaults to --bg)",
+            "--tl-select-pad": "teals-select trigger padding (tl-shell-compact / [compact] tighten it)",
+            "--tl-select-chev": "teals-select chevron size",
+            "--tl-zebra": "the alternating wash on a .tl-table.zebra row",
+            "--tl-navbar-bg": "the global header bar: GitHub's inset — darker than the page in dark, the subtle grey in light",
+            "--tl-sidenav-bg": "teals-sidenav background (defaults to --bg)"
+        },
+        "lines_text": {
+            "--border": "hairline borders",
+            "--border-muted": "dividers inside a box (table rows): --border at 70%, so the box outline stays the strongest line",
+            "--border-strong": "edges that must read as edges (table rules, sticky header underline)",
+            "--text": "primary text",
+            "--text-muted": "secondary / placeholder text",
+            "--text-faint": "watermarks and disabled glyphs",
+            "--tl-code-bg": "the chip behind inline code — a wash of --text-faint, visible on every rung",
+            "--tl-font-scale": "type scale, set on :root: multiplies the root size every rem in the framework hangs off, so 0.92 calms the whole UI to a ~14px body (1 = 15px); 100% keeps the user's browser default as the base"
+        },
+        "accent": {
+            "--accent": "app accent for text and solid fills — the palette hex on dark, darkened to 4.5:1 against white on light",
+            "--accent-soft": "accent wash: the palette hex at 18% on dark; on light the --accent-mark color at 16%, so every swatch gives the same visible tint",
+            "--accent-mark": "the accent for graphics — the logo, marks, icons: the palette hex on dark, darkened only to 3:1 (the non-text contrast floor) on light, so it keeps its brightness",
+            "--tl-accent": "component accent override (defaults to --accent; tl-* classes repoint it)",
+            "--tl-accent-soft": "component accent wash override",
+            "--tl-glow-logo": "the filter glow=\"logo\" lays on a navbar / login-card logo (a drop-shadow in --accent-mark)",
+            "--tl-glow-title": "the text-shadow glow=\"title\" lays on a navbar / login-card title"
+        },
+        "status": {
+            "--ok": "success color",
+            "--ok-soft": "success wash",
+            "--warn": "warning color",
+            "--warn-soft": "warning wash",
+            "--danger": "danger color",
+            "--danger-soft": "danger wash"
+        },
+        "shape": {
+            "--tl-table-min-width": "width floor of a .tl-table.wide, and of any table with 5+ columns under 720px, so the wrap scrolls horizontally instead of squeezing (defaults to 620px)",
+            "--radius": "corner radius",
+            "--radius-sm": "tighter radius for dense chrome (inputs, cells, chips)",
+            "--shadow": "elevation shadow",
+            "--tl-main-pad": "padding of the page's <main> (defaults to 30px 22px, 16px 12px under 720px); tl-shell-compact sets it to 10px",
+            "--tl-main-max": "max width of the page's <main> (defaults to 1100px); tl-shell-compact sets none",
+            "--tl-card-shadow": "the lift every .tl-card casts on top of its border",
+            "--tl-scrim": "the dimming behind a modal dialog",
+            "--tl-sidenav-width": "expanded width of a teals-sidenav (defaults to 232px)",
+            "--tl-sidenav-rail": "width of a teals-sidenav collapsed to its icon rail (defaults to 58px)",
+            "--tl-tree-indent": "indent of a nested .tl-tree (defaults to 14px)"
+        },
+        "focus": {
+            "--focus-ring": "box-shadow halo applied on :focus-visible across light and shadow DOM",
+            "--glow": "the same halo as a resting glow for lit elements"
+        },
+        "motion": {
+            "--tl-dur-fast": "pointer feedback (0.12s)",
+            "--tl-dur": "standard transition (0.2s)",
+            "--tl-dur-slow": "entrances and overlays (0.42s)",
+            "--tl-ease": "shared easing curve — quick out, unhurried settle",
+            "--tl-empty-mark": "the logo as a CSS mask url, published by theme.ts for .tl-empty; unset without a logo"
+        },
+        "ladder": {
+            "--tl-l-dim": "oklch lightness of the sunken-well rung — the per-theme scalar the ladder formula reads",
+            "--tl-c-dim": "oklch chroma of the sunken-well rung, before --flavor-on scales it",
+            "--tl-l-bg": "oklch lightness of the page rung — the per-theme scalar the ladder formula reads",
+            "--tl-c-bg": "oklch chroma of the page rung, before --flavor-on scales it",
+            "--tl-l-raised": "oklch lightness of the raised card/panel rung — the per-theme scalar the ladder formula reads",
+            "--tl-c-raised": "oklch chroma of the raised card/panel rung, before --flavor-on scales it",
+            "--tl-l-header": "oklch lightness of the header-bar rung — the per-theme scalar the ladder formula reads",
+            "--tl-c-header": "oklch chroma of the header-bar rung, before --flavor-on scales it",
+            "--tl-l-hover": "oklch lightness of the pointer-feedback rung — the per-theme scalar the ladder formula reads",
+            "--tl-c-hover": "oklch chroma of the pointer-feedback rung, before --flavor-on scales it",
+            "--tl-l-border": "oklch lightness of the default line — the per-theme scalar the ladder formula reads",
+            "--tl-c-border": "oklch chroma of the default line, before --flavor-on scales it",
+            "--tl-l-border-strong": "oklch lightness of the line that must read as an edge — the per-theme scalar the ladder formula reads",
+            "--tl-c-border-strong": "oklch chroma of the line that must read as an edge, before --flavor-on scales it",
+            "--tl-l-text": "oklch lightness of body text — the per-theme scalar the ladder formula reads",
+            "--tl-c-text": "oklch chroma of body text, before --flavor-on scales it",
+            "--tl-l-text-muted": "oklch lightness of secondary text — the per-theme scalar the ladder formula reads",
+            "--tl-c-text-muted": "oklch chroma of secondary text, before --flavor-on scales it",
+            "--tl-l-text-faint": "oklch lightness of watermarks and disabled glyphs — the per-theme scalar the ladder formula reads",
+            "--tl-c-text-faint": "oklch chroma of watermarks and disabled glyphs, before --flavor-on scales it",
+            "--tl-l-nav": "oklch lightness of the navbar rung (--tl-navbar-bg) — the per-theme scalar the formula reads",
+            "--tl-c-nav": "oklch chroma of the navbar rung, before --flavor-on scales it"
+        }
+    },
+    "token_tags": {
+        "surfaces": [
+            "theming",
+            "surface"
+        ],
+        "lines_text": [
+            "theming",
+            "text"
+        ],
+        "accent": [
+            "theming",
+            "brand",
+            "status"
+        ],
+        "status": [
+            "theming",
+            "status"
+        ],
+        "shape": [
+            "theming",
+            "layout"
+        ],
+        "focus": [
+            "theming",
+            "a11y"
+        ],
+        "motion": [
+            "theming",
+            "motion"
+        ],
+        "ladder": [
+            "theming",
+            "surface"
+        ]
+    },
+    "classes": {
+        "tl-shell-fixed": {
+            "summary": "Keeps the fixed-height page shell at every width, instead of handing the page back to document flow below 900px.",
+            "tags": [
+                "layout",
+                "chrome",
+                "density"
+            ],
+            "notes": "For kiosk displays and panels that are never phone-shaped."
+        },
+        "tl-shell-compact": {
+            "summary": "Page-level density for a panel-width host (a browser side panel, a popup): 10px gutters, no max width, a tighter teals-select trigger.",
+            "tags": [
+                "layout",
+                "chrome",
+                "density"
+            ],
+            "notes": "Density only — pair with tl-shell-fixed for a side panel. Sets --tl-main-pad / --tl-main-max / --tl-select-pad / --tl-select-chev."
+        },
+        "tl-tab-panel": {
+            "summary": "A page-level tab content panel, shown when teals-tabs selects its data-tab-panel.",
+            "tags": [
+                "layout",
+                "navigation"
+            ],
+            "modifiers": {
+                "active": "the visible panel",
+                "scroll": "the panel scrolls its own content"
+            }
+        },
+        "tl-row": {
+            "summary": "Horizontal arrangement primitive; collapses to one column under 720px.",
+            "tags": [
+                "layout"
+            ],
+            "modifiers": {
+                "gap-sm": "tighter gap",
+                "gap-lg": "looser gap"
+            }
+        },
+        "tl-stack": {
+            "summary": "Vertical arrangement primitive; carries the framework's spacing.",
+            "tags": [
+                "layout"
+            ],
+            "modifiers": {
+                "gap-sm": "tighter gap",
+                "gap-lg": "looser gap",
+                "sticky": "a rail that sizes to its content and rides the top of its grid column instead of becoming a second scroller"
+            }
+        },
+        "tl-grid": {
+            "summary": "Auto-filling grid; collapses to one column under 720px.",
+            "tags": [
+                "layout"
+            ],
+            "modifiers": {
+                "cols-2": "two tracks",
+                "cols-3": "three tracks",
+                "cols-4": "four tracks"
+            }
+        },
+        "tl-toolbar": {
+            "summary": "A bar of controls above a panel or table.",
+            "tags": [
+                "layout",
+                "chrome"
+            ]
+        },
+        "tl-spacer": {
+            "summary": "Flexible gap that pushes what follows to the far end of a row.",
+            "tags": [
+                "layout"
+            ]
+        },
+        "tl-divider": {
+            "summary": "A rule between sections of a stack or row.",
+            "tags": [
+                "layout",
+                "surface"
+            ]
+        },
+        "tl-card": {
+            "summary": "Boxed panel: a header bar over a raised body, the same split every boxed component paints.",
+            "tags": [
+                "layout",
+                "surface"
+            ],
+            "modifiers": {
+                "fill": "stretch to the tab",
+                "fit": "size to content but never past the tab, scrolling inside once it hits",
+                "interactive": "answer the pointer with an accent-lit edge"
+            },
+            "notes": "Retarget the two surfaces with --tl-panel-header-bg / --tl-panel-body-bg."
+        },
+        "tl-card-header": {
+            "summary": "The header bar of a card.",
+            "tags": [
+                "layout",
+                "surface",
+                "text"
+            ],
+            "modifiers": {
+                "section": "a card titling a page section — larger, accent-lit",
+                "quiet": "a small tile that should not shout its label"
+            }
+        },
+        "tl-card-body": {
+            "summary": "The body of a card.",
+            "tags": [
+                "layout",
+                "surface"
+            ],
+            "modifiers": {
+                "scroll": "the body scrolls",
+                "dim": "sink the body to --bg-dim",
+                "flush": "no padding, so the card draws the frame around a table",
+                "column": "flex column that spaces its children like tl-stack (gap-sm / gap-lg apply)"
+            }
+        },
+        "tl-card-footer": {
+            "summary": "The footer bar of a card.",
+            "tags": [
+                "layout",
+                "surface"
+            ]
+        },
+        "tl-table": {
+            "summary": "The framework table. Wrap it in tl-table-wrap for the sticky header's scroll container.",
+            "tags": [
+                "data",
+                "surface"
+            ],
+            "modifiers": {
+                "compact": "denser rows",
+                "zebra": "alternating row wash",
+                "wide": "a width floor (--tl-table-min-width, default 620px) so the table scrolls horizontally instead of squeezing"
+            },
+            "notes": "th/td .num right-aligns numerics; tr.selected marks a row; a cell's data-value is what teals-table sorts on; <th data-sort=\"none\"> opts a column out. Tables with 5+ columns get the width floor automatically under 720px."
+        },
+        "tl-table-wrap": {
+            "summary": "The scroll container a tl-table's sticky header needs.",
+            "tags": [
+                "data",
+                "layout"
+            ],
+            "notes": "Horizontal scroll only engages if the ancestors can shrink: give any grid track minmax(0, …) and any flex/grid item min-width: 0."
+        },
+        "tl-stat-number": {
+            "summary": "The figure in a metric tile.",
+            "tags": [
+                "data",
+                "text"
+            ]
+        },
+        "tl-stat-caption": {
+            "summary": "The label under a tl-stat-number.",
+            "tags": [
+                "data",
+                "text"
+            ]
+        },
+        "tl-badge": {
+            "summary": "Status / capability / count pill.",
+            "tags": [
+                "status",
+                "data",
+                "text"
+            ],
+            "modifiers": {
+                "ok": "green",
+                "warn": "amber",
+                "danger": "red",
+                "accent": "the app accent"
+            }
+        },
+        "tl-empty": {
+            "summary": "Nothing-here panel; paints the app's logo (the navbar's logo slot) as a faint, slowly breathing accent watermark — none without a logo.",
+            "tags": [
+                "feedback",
+                "brand"
+            ],
+            "modifiers": {
+                "tl-empty-title": "the headline inside it"
+            }
+        },
+        "tl-alert": {
+            "summary": "A message that stays on the page (teals.toast() is the transient one).",
+            "tags": [
+                "feedback",
+                "status"
+            ],
+            "modifiers": {
+                "ok": "green",
+                "warn": "amber",
+                "danger": "red",
+                "accent": "the app accent",
+                "tl-alert-title": "the headline inside it"
+            },
+            "notes": "It is a row (icon + one text block): give it a single content child and nest multi-part content in a tl-stack, or the parts lay out side by side."
+        },
+        "tl-spinner": {
+            "summary": "Busy state meaning a request is in flight (teals-dots means something is being produced).",
+            "tags": [
+                "feedback",
+                "async",
+                "motion"
+            ],
+            "modifiers": {
+                "small": "inline size",
+                "large": "panel size"
+            }
+        },
+        "tl-skeleton": {
+            "summary": "Placeholder shimmer for content that has not arrived.",
+            "tags": [
+                "feedback",
+                "async",
+                "motion"
+            ]
+        },
+        "tl-toast": {
+            "summary": "The transient notification teals.toast() builds; tl-toast-stack is the container it stacks in.",
+            "tags": [
+                "feedback",
+                "overlay",
+                "status"
+            ],
+            "modifiers": {
+                "ok": "green",
+                "warn": "amber",
+                "danger": "red"
+            },
+            "notes": "Built by the JS API — apps do not normally write this markup."
+        },
+        "tl-animate-in": {
+            "summary": "Entrance animation for content swapped in.",
+            "tags": [
+                "motion"
+            ]
+        },
+        "tl-animate-rise": {
+            "summary": "Entrance animation that also lifts the content into place.",
+            "tags": [
+                "motion"
+            ]
+        },
+        "tl-field": {
+            "summary": "Wraps a label, a control and its hint or error.",
+            "tags": [
+                "forms",
+                "layout"
+            ],
+            "modifiers": {
+                "tl-field-row": "control-first row (a checkbox, a switch)",
+                "invalid": "tint the control and the hint"
+            },
+            "notes": "Use a <div class=\"tl-field\"> with a <span class=\"tl-label\"> when the control is a <teals-select>: it is not a labelable element, so a wrapping <label> associates with nothing."
+        },
+        "tl-label": {
+            "summary": "The label above a control.",
+            "tags": [
+                "forms",
+                "text"
+            ]
+        },
+        "tl-hint": {
+            "summary": "Per-field help text under a control; doubles as the error line.",
+            "tags": [
+                "forms",
+                "text"
+            ]
+        },
+        "tl-pairs": {
+            "summary": "Repeating key / value rows: a column heading, one row per pair (key input, value input, remove button) and an add button.",
+            "tags": [
+                "forms",
+                "layout"
+            ],
+            "modifiers": {
+                "tl-pairs-head": "the heading row over the two input columns",
+                "tl-pairs-list": "the column of rows",
+                "tl-pairs-row": "one pair: key input, value input, remove button on a shared three-track grid",
+                "tl-pairs-add": "the add-row button under the list"
+            },
+            "notes": "Built by teals.form() for a { type: \"pairs\" } field; reach for that rather than writing the markup by hand."
+        },
+        "tl-static": {
+            "summary": "A read-only value inside a form: an input's geometry with a dashed edge and muted text; newlines are lines.",
+            "tags": [
+                "forms",
+                "text"
+            ],
+            "modifiers": {
+                "mono": "the monospace face",
+                "empty": "the placeholder shown for an empty value",
+                "tl-static-pairs": "a column of .tl-pairs-row rows of two .tl-static boxes — read-only pairs on the editable pairs tracks"
+            },
+            "notes": "Built by teals.form() for a { type: \"static\" } field."
+        },
+        "tl-form-error": {
+            "summary": "A form-level error message.",
+            "tags": [
+                "forms",
+                "text",
+                "status"
+            ]
+        },
+        "tl-switch": {
+            "summary": "On a checkbox, renders it as a switch; it stays a native checkbox.",
+            "tags": [
+                "forms",
+                "form-participating",
+                "interactive"
+            ]
+        },
+        "tl-dialog": {
+            "summary": "The chrome for a native <dialog>, opened with showModal().",
+            "tags": [
+                "overlay",
+                "top-layer",
+                "forms"
+            ],
+            "modifiers": {
+                "tl-dialog-text": "the body paragraph",
+                "tl-dialog-input": "a control inside it",
+                "tl-dialog-fields": "the field stack teals.form() builds",
+                "tl-dialog-actions": "the button row"
+            },
+            "notes": "teals.confirm() / prompt() / form() / modal() build on this — write it by hand only for a dialog they do not cover."
+        },
+        "tl-login-card": {
+            "summary": "The framework login page's card; tl-login-body, tl-login-brand, tl-login-subtitle and tl-login-submit are its parts.",
+            "tags": [
+                "forms",
+                "chrome",
+                "brand"
+            ],
+            "notes": "Rendered by the framework login page — apps do not normally write this markup."
+        },
+        "tl-ok": {
+            "summary": "Repoint a teals element's accent pair to the ok green.",
+            "tags": [
+                "theming",
+                "status"
+            ],
+            "notes": "Sets --tl-accent / --tl-accent-soft, which inherit — on a wrapper it tones every teals element inside."
+        },
+        "tl-warn": {
+            "summary": "Repoint a teals element's accent pair to the warn amber.",
+            "tags": [
+                "theming",
+                "status"
+            ],
+            "notes": "On a teals-log-view it also repaints the INFO level, which is otherwise the accent."
+        },
+        "tl-danger": {
+            "summary": "Repoint a teals element's accent pair to the danger red.",
+            "tags": [
+                "theming",
+                "status"
+            ]
+        },
+        "tl-muted": {
+            "summary": "Dim text to --text-muted.",
+            "tags": [
+                "text"
+            ]
+        },
+        "tl-shell-wide": {
+            "summary": "Page-level width for data-heavy apps (wide tables, three-column editors): lifts the 1100px cap to 1640px and keeps normal gutters.",
+            "tags": [
+                "layout",
+                "chrome",
+                "density"
+            ],
+            "notes": "Sets --tl-main-max / --tl-main-pad; under 720px the gutters tighten as on every page. tl-shell-compact is the side-panel preset and shrinks the gutters instead."
+        },
+        "tl-plain": {
+            "summary": "Drops the prose typography from a structural <ul>/<ol>/<dl>/<menu> or <pre>: no markers, margins, padding or prose line-height; a <pre> keeps white-space and the monospace face but loses its box and the 0.85em size.",
+            "tags": [
+                "text",
+                "light-dom"
+            ],
+            "notes": "Applies to the element itself, not its descendants, so prose nested inside still reads as prose. Reach for it for file lists, an editor's highlight layer, a log rendered in a <pre>. .tl-tree, .tl-meta and .tl-menu already include it."
+        },
+        "tl-meta": {
+            "summary": "Read-only facts about a record as label → value rows, on a <dl>: muted small labels in a max-content column, values at body size that wrap anywhere.",
+            "tags": [
+                "data",
+                "text",
+                "light-dom"
+            ],
+            "modifiers": {
+                "compact": "tighter rows and a 0.85rem value, for side panels",
+                "stack": "label above value under 720px"
+            },
+            "notes": "Values may hold badges, links and inline code. A <div> around a dt/dd pair is transparent to the grid. For an input use .tl-pairs; for a read-only value inside a form, .tl-static."
+        },
+        "tl-tree": {
+            "summary": "A compact file / folder list for a narrow column: rows of .tl-tree-item with an icon, a monospace name and optional right-aligned <small> meta; the open entry carries aria-current.",
+            "tags": [
+                "data",
+                "navigation",
+                "light-dom",
+                "interactive"
+            ],
+            "modifiers": {
+                "tl-tree-item": "one row — a <button> or <a>; a <div>/<span> for an entry that opens nothing",
+                "muted": "a folder or entry that is not openable",
+                "aria-current=\"true\"": "the open entry: accent-soft fill, accent text",
+                "nested .tl-tree": "indents one level (--tl-tree-indent, 14px)",
+                "details > summary.tl-tree-item": "a collapsible folder"
+            },
+            "notes": "Put the name in a <span> so it ellipsizes; the icon is any first child (a registered <teals-icon>)."
+        },
+        "tl-menu": {
+            "summary": "Menu content for a <teals-popover>: full-width action rows, separators, group labels and switch rows on one rhythm.",
+            "tags": [
+                "overlay",
+                "interactive",
+                "keyboard",
+                "light-dom"
+            ],
+            "modifiers": {
+                "tl-menu-item": "one row — a <button>, an <a>, or a <label> around an input.tl-switch",
+                "tl-menu-item.danger": "a destructive action in --danger",
+                "tl-menu-sep": "a separator line",
+                "tl-menu-label": "a small group heading"
+            },
+            "notes": "Inside a teals-popover the arrow keys, Home and End move between the items, opening from the keyboard focuses the first, Escape hands focus back to the trigger, and clicking a button or link item closes the popover (a label row, or data-keep-open, leaves it open). A <small> or a switch in an item sits at its right edge."
+        },
+        "tl-nav-item": {
+            "summary": "One entry of a <teals-sidenav>: a link (href) or a panel switch (data-panel) with an icon, a label in a <span> and an optional .tl-badge count.",
+            "tags": [
+                "navigation",
+                "light-dom",
+                "interactive"
+            ],
+            "modifiers": {
+                "aria-current=\"page\"": "the current entry",
+                "tl-nav-group": "a group heading between entries (a thin divider in the rail)",
+                "tl-nav-sub": "a <details> holding one level of sub-entries; its <summary> is a .tl-nav-item"
+            }
+        }
+    }
+}

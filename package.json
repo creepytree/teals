@@ -1,0 +1,58 @@
+{
+    "name": "teals",
+    "version": "1.0.0",
+    "description": "Backend-agnostic design system: design tokens, CSS and Lit web components. Use it from npm, as a drop-in folder or from a CDN; thin adapters (FastAPI) live in adapters/.",
+    "license": "MIT",
+    "author": "bitdruid",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/creepytree/teals.git"
+    },
+    "type": "module",
+    "sideEffects": true,
+    "main": "./dist/teals.js",
+    "types": "./dist/types/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/types/index.d.ts",
+            "default": "./dist/teals.js"
+        },
+        "./teals.css": "./dist/bundle/teals.css",
+        "./fonts/*": "./dist/bundle/fonts/*",
+        "./bundle/*": "./dist/bundle/*",
+        "./contracts/*": "./dist/contracts/teals.*",
+        "./docs/*": "./docs/*",
+        "./standalone": "./dist/bundle/teals.js",
+        "./lit-vendor.js": "./dist/bundle/lit-vendor.js",
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist",
+        "docs"
+    ],
+    "scripts": {
+        "build": "npm run build:vendor && npm run build:bundle && npm run build:npm && npm run build:assets && npm run types && npm run contracts && npm run build:styleguide && npm run sync",
+        "build:vendor": "esbuild web/src/lit-vendor.ts --bundle --format=esm --minify --banner:js='/* lit-vendor.js - GENERATED third-party chunk: the Lit runtime (see package.json for the pinned version). Do not edit. */' --outfile=dist/bundle/lit-vendor.js",
+        "build:bundle": "esbuild web/src/index.ts --bundle --format=esm --minify --external:*lit-vendor.js --loader:.svg=text --banner:js='/* teals.js - GENERATED bundle of the teals components. Do not edit; run `npm run build` in the framework repo. Imports the Lit runtime from ./lit-vendor.js */' --outfile=dist/bundle/teals.js",
+        "build:npm": "esbuild web/src/index.ts --bundle --format=esm --minify --external:lit --external:lit/* --loader:.svg=text --banner:js='/* teals - GENERATED npm entry point. Do not edit; run `npm run build` in the framework repo. Lit stays external, so it dedupes with the consuming app. */' --outfile=dist/teals.js",
+        "build:assets": "node web/scripts/copy-assets.mjs",
+        "build:styleguide": "node web/scripts/build-styleguide.mjs",
+        "styleguide": "npm run build && esbuild --serve=127.0.0.1:8338 --servedir=.",
+        "types": "node -e \"require('fs').rmSync('dist/types',{recursive:true,force:true})\" && tsc -p tsconfig.types.json",
+        "contracts": "node web/scripts/gen-contracts.mjs",
+        "sync": "node web/scripts/sync-adapters.mjs",
+        "check": "tsc --noEmit"
+    },
+    "peerDependencies": {
+        "lit": "^3.3.3"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.1",
+        "lit": "^3.3.3",
+        "puppeteer-core": "^25.3.0",
+        "typescript": "^7.0.2"
+    },
+    "allowScripts": {
+        "esbuild@0.28.1": true
+    }
+}

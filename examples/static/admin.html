@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+  A data-heavy layout without a backend: <teals-sidenav> (panel mode), the wide
+  shell, a .tl-tree next to a .tl-plain editor pane, .tl-meta facts and a
+  .tl-menu in a popover. Serve the repo root (python -m http.server) and open
+  /examples/static/admin.html.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>teals · admin example</title>
+    <link rel="stylesheet" href="../../dist/bundle/teals.css">
+    <link rel="modulepreload" href="../../dist/bundle/lit-vendor.js">
+    <script type="module" src="../../dist/bundle/teals.js"></script>
+    <style>
+        .ex-editor { display: grid; grid-template-columns: 260px minmax(0, 1fr) 280px; gap: 16px; flex: 1; min-height: 0; }
+        .ex-editor > * { min-width: 0; }
+        @media (max-width: 1100px) { .ex-editor { grid-template-columns: minmax(0, 1fr); } }
+    </style>
+</head>
+<body class="tl-shell-wide" data-teals-slug="teals-admin-example">
+    <teals-navbar brand="Admin" glow="logo title">
+        <svg slot="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>
+    </teals-navbar>
+
+    <teals-sidenav>
+        <div class="tl-nav-group">Deploy</div>
+        <button class="tl-nav-item" data-panel="stacks"><teals-icon name="layers"></teals-icon><span>Stacks</span><span class="tl-badge">4</span></button>
+        <button class="tl-nav-item" data-panel="editor"><teals-icon name="file"></teals-icon><span>Editor</span></button>
+        <div class="tl-nav-group">Resources</div>
+        <button class="tl-nav-item" data-panel="containers"><teals-icon name="box"></teals-icon><span>Containers</span></button>
+        <details class="tl-nav-sub">
+            <summary class="tl-nav-item"><teals-icon name="disk"></teals-icon><span>Storage</span></summary>
+            <button class="tl-nav-item" data-panel="volumes"><span>Volumes</span></button>
+            <button class="tl-nav-item" data-panel="images"><span>Images</span></button>
+        </details>
+    </teals-sidenav>
+
+    <main>
+        <section class="tl-tab-panel scroll" data-tab-panel="stacks">
+            <div class="tl-card">
+                <div class="tl-card-header tl-row">
+                    <span>web</span>
+                    <span class="tl-spacer"></span>
+                    <teals-popover placement="bottom-end">
+                        <teals-button slot="trigger" variant="outline" size="small">More ▾</teals-button>
+                        <div class="tl-menu">
+                            <div class="tl-menu-label">Stack</div>
+                            <button class="tl-menu-item"><teals-icon name="refresh"></teals-icon>Restart</button>
+                            <button class="tl-menu-item">Pull images<small>⌘P</small></button>
+                            <label class="tl-menu-item">Auto-update <input type="checkbox" class="tl-switch" checked></label>
+                            <hr class="tl-menu-sep">
+                            <button class="tl-menu-item danger">Delete stack</button>
+                        </div>
+                    </teals-popover>
+                </div>
+                <div class="tl-card-body">
+                    <dl class="tl-meta">
+                        <dt>Image</dt><dd><code>nginx:1.27.3</code></dd>
+                        <dt>Ports</dt><dd>8080 → 80 <span class="tl-badge ok">tcp</span></dd>
+                        <dt>Container</dt><dd>web-nginx-1</dd>
+                        <dt>Uptime</dt><dd>3 days</dd>
+                        <dt>CPU · Memory</dt><dd>0.4% · 38 MiB</dd>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <section class="tl-tab-panel" data-tab-panel="editor">
+            <div class="ex-editor">
+                <div class="tl-card fit">
+                    <div class="tl-card-header">Files</div>
+                    <div class="tl-card-body">
+                        <ul class="tl-tree">
+                            <li><button class="tl-tree-item" aria-current="true"><teals-icon name="file"></teals-icon><span>compose.yml</span><small>1.2 kB</small></button></li>
+                            <li><button class="tl-tree-item"><teals-icon name="file"></teals-icon><span>.env</span><small>184 B</small></button></li>
+                            <li><button class="tl-tree-item"><teals-icon name="file"></teals-icon><span>compose.yml.bak</span><small>backup</small></button></li>
+                            <li><details open><summary class="tl-tree-item muted"><teals-icon name="folder"></teals-icon><span>data/</span></summary>
+                                <ul class="tl-tree">
+                                    <li><span class="tl-tree-item muted"><teals-icon name="folder"></teals-icon><span>html/</span><small>mount</small></span></li>
+                                </ul></details></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="tl-card fit">
+                    <div class="tl-card-header">compose.yml</div>
+                    <div class="tl-card-body scroll"><pre class="tl-plain">services:
+  web:
+    image: nginx:1.27.3
+    ports:
+      - "8080:80"
+    restart: unless-stopped</pre></div>
+                </div>
+                <div class="tl-card fit">
+                    <div class="tl-card-header">Service</div>
+                    <div class="tl-card-body">
+                        <dl class="tl-meta compact">
+                            <dt>State</dt><dd><span class="tl-badge ok">running</span></dd>
+                            <dt>Network</dt><dd>web_default</dd>
+                            <dt>Volume</dt><dd><code>./data/html</code></dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tl-tab-panel" data-tab-panel="containers"><p>Containers</p></section>
+        <section class="tl-tab-panel" data-tab-panel="volumes"><p>Volumes</p></section>
+        <section class="tl-tab-panel" data-tab-panel="images"><p>Images</p></section>
+    </main>
+
+    <teals-footer brand="admin example"></teals-footer>
+
+    <script type="module">
+        /* the framework ships no icons; a few placeholder glyphs for the demo */
+        const g = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+        teals.registerIcons({
+            layers: g('<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>'),
+            file: g('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'),
+            folder: g('<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/>'),
+            box: g('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>'),
+            disk: g('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>'),
+            refresh: g('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'),
+        });
+    </script>
+</body>
+</html>

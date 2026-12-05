@@ -1,0 +1,41 @@
+[
+  {
+    "time": "2026-07-18 09:00:01",
+    "level": "DEBUG",
+    "source": "app.startup",
+    "message": "loading configuration"
+  },
+  {
+    "time": "2026-07-18 09:00:01",
+    "level": "INFO",
+    "source": "app.startup",
+    "message": "teals styleguide started"
+  },
+  {
+    "time": "2026-07-18 09:04:12",
+    "level": "INFO",
+    "source": "auth.login",
+    "message": "user 'teals' signed in"
+  },
+  {
+    "time": "2026-07-18 09:05:40",
+    "level": "WARNING",
+    "source": "store.session",
+    "message": "session near expiry, sliding window extended"
+  },
+  {
+    "time": "2026-07-18 09:07:02",
+    "level": "ERROR",
+    "source": "api.fetch",
+    "message": "upstream request failed: connection refused"
+  },
+  {
+    "time": "2026-07-18 09:07:02",
+    "level": "CRITICAL",
+    "source": "api.fetch",
+    "message": "giving up after 3 retries"
+  },
+  {
+    "message": "raw line without the standard format spans the full row"
+  }
+]

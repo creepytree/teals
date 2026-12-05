@@ -1,0 +1,187 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-05",
+  "elements": [
+    {
+      "tag": "teals-accent-picker",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-button",
+      "since": "1.0.0",
+      "variants": [
+        "default",
+        "primary",
+        "danger",
+        "soft",
+        "soft-danger",
+        "outline"
+      ]
+    },
+    {
+      "tag": "teals-chat-message",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-dots",
+      "since": "1.0.0",
+      "variants": [
+        "flash",
+        "fade",
+        "wave",
+        "pulse"
+      ]
+    },
+    {
+      "tag": "teals-flavor-picker",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-footer",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-icon",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-icon-button",
+      "since": "1.0.0",
+      "variants": [
+        "default",
+        "soft",
+        "soft-danger"
+      ]
+    },
+    {
+      "tag": "teals-log-view",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-login-card",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-navbar",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-popover",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-progress",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-search",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-select",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-sidenav",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-subtabs",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-tab",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-table",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-tabs",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-textarea",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-theme-toggle",
+      "since": "1.0.0"
+    },
+    {
+      "tag": "teals-tooltip",
+      "since": "1.0.0"
+    }
+  ],
+  "apis": [
+    {
+      "name": "teals.ACCENTS",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.anchor",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.applyAccent",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.applyFlavor",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.applyTheme",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.clearFlavor",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.confirm",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.currentTheme",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.FLAVORS",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.form",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.modal",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.prompt",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.registerIcon",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.registerIcons",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.resolvedTheme",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.THEMES",
+      "since": "1.0.0"
+    },
+    {
+      "name": "teals.toast",
+      "since": "1.0.0"
+    }
+  ]
+}

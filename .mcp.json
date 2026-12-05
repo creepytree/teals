@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "teals": {
+            "command": "python3",
+            "args": ["tools/catalog.py", "mcp"]
+        }
+    }
+}
